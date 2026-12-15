@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ORION CLIPS — criar sua conta</title>
+<style>
+:root{--bg:#030817;--card:#0A1838;--card2:#10244F;--borda:#223C7A;--texto:#F5F8FF;--muda:#A9BBE3;
+--primaria:#075BFF;--primaria-h:#0A4BD6;--ciano:#00C8F5;--ok:#47D98B;--aviso:#F5B042;--erro:#FF8A8A;
+--input:#061230;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--texto);
+padding:36px 18px 60px;display:flex;justify-content:center}
+main{width:100%;max-width:460px}
+.logo{text-align:center;margin-bottom:6px}
+.logo .nome{font-size:30px;font-weight:800;letter-spacing:1px}
+.logo .nome span{color:var(--ciano)}
+.logo .lema{color:var(--muda);font-size:14px;margin-top:2px}
+.cartao{background:var(--card);border:1px solid var(--borda);border-radius:14px;
+padding:24px;margin-top:22px}
+h1{font-size:20px;margin:0 0 8px}
+p{line-height:1.55}
+.nota{color:var(--muda);font-size:13.5px;line-height:1.55}
+label{display:block;font-size:13.5px;color:var(--muda);margin:14px 0 5px}
+input{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--borda);
+background:var(--input);color:var(--texto);font-size:15px}
+input:focus{outline:2px solid var(--ciano)}
+button,.botao{display:block;width:100%;text-align:center;padding:13px 16px;border:0;
+border-radius:8px;background:var(--primaria);color:#fff;font-weight:700;cursor:pointer;
+font-size:15.5px;margin-top:20px;text-decoration:none}
+button:hover,.botao:hover{background:var(--primaria-h)}
+button:disabled{opacity:.55;cursor:wait}
+.aviso{border-radius:9px;padding:12px 14px;font-size:14px;margin:14px 0;display:none;line-height:1.5}
+.aviso.erro{display:block;background:#38151C;color:var(--erro);border:1px solid #7A2233}
+.aviso.ok{display:block;background:#0A2B26;color:var(--ok);border:1px solid #14532D}
+.plano{background:var(--card2);border:1px solid var(--borda);border-radius:9px;
+padding:12px 14px;font-size:14.5px;margin:14px 0}
+.plano b{color:var(--ciano)}
+[hidden]{display:none!important}
+.rodape{text-align:center;color:var(--muda);font-size:12.5px;margin-top:20px;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo">
+    <div class="nome">ORION <span>CLIPS</span></div>
+    <div class="lema">Seus cortes de lives, prontos para postar</div>
+  </div>
+
+  <section class="cartao" id="tela-carregando">
+    <h1>Conferindo seu convite…</h1>
+    <p class="nota">Um instante, estamos validando o link.</p>
+  </section>
+
+  <section class="cartao" id="tela-cadastro" hidden>
+    <h1>Crie sua conta</h1>
+    <p class="nota">Você foi convidado para o ORION CLIPS. Preencha seus dados,
+    crie sua senha e baixe o programa — seu plano já entra liberado.</p>
+    <div class="plano" id="resumo-plano" hidden></div>
+    <form id="formulario" novalidate>
+      <label for="nome">Seu nome</label>
+      <input id="nome" type="text" autocomplete="name" placeholder="Nome e sobrenome">
+      <label for="email">Seu e-mail</label>
+      <input id="email" type="email" autocomplete="email" placeholder="voce@exemplo.com">
+      <label for="senha">Crie uma senha</label>
+      <input id="senha" type="password" autocomplete="new-password"
+        placeholder="Pelo menos 8 caracteres, com letras e números">
+      <label for="senha2">Repita a senha</label>
+      <input id="senha2" type="password" autocomplete="new-password">
+      <div class="aviso" id="aviso" role="alert"></div>
+      <button id="cadastrar" type="submit">Criar minha conta</button>
+    </form>
+    <p class="nota">Guarde bem seu e-mail e sua senha: é com eles que você
+    entra no programa. Não compartilhe este link — ele serve para uma conta só.</p>
+  </section>
+
+  <section class="cartao" id="tela-sucesso" hidden>
+    <h1>Conta criada! 🎉</h1>
+    <p id="sucesso-texto">Seu plano já está liberado.</p>
+    <a class="botao" id="baixar" href="#">Baixar o ORION CLIPS</a>
+    <p class="nota" id="versao-download" hidden></p>
+    <div class="aviso" id="aviso-download" role="alert"></div>
+    <p class="nota">Depois de baixar: abra o instalador, siga os passos na tela
+    e, ao abrir o programa, entre com o e-mail e a senha que você acabou de
+    criar. Se o Windows mostrar um aviso azul de proteção, clique em
+    <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</p>
+  </section>
+
+  <section class="cartao" id="tela-erro" hidden>
+    <h1 id="erro-titulo">Este link não está valendo</h1>
+    <p id="erro-texto"></p>
+    <p class="nota">Se você já criou sua conta, baixe a última versão do
+    programa e entre com seu e-mail e senha. Se ainda não criou, peça um
+    link novo para quem te vendeu o ORION CLIPS.</p>
+    <a class="botao" id="baixar-erro" href="#">Ver a última versão para baixar</a>
+  </section>
+
+  <p class="rodape">ORION CLIPS — página de convite.<br>
+  Nunca pedimos sua senha por WhatsApp ou e-mail: ela só é digitada aqui e no programa.</p>
+</main>
+
+<script>
+"use strict";
+// Pagina publica do link convite. Aqui vai SO a chave publica (publishable);
+// a chave de servico fica dentro do Supabase, na funcao "convite", que e
+// quem confere o token do link e cria a conta.
+var SUPABASE_URL = "https://bfelyoqnpdiqovjytvse.supabase.co";
+var SUPABASE_CHAVE = "sb_publishable_UYV1ZZq-gA_6vW2sxdoJEA_DyhkrP9A";
+// O download da ultima versao vem da funcao "convite" na resposta do
+// cadastro (ela consulta o version.json da ultima release e devolve o
+// instalador_url + a versao). Reserva, se a resposta nao trouxer o link:
+// a PAGINA da ultima release, endereco que nunca quebra quando o nome do
+// arquivo muda numa versao nova.
+var DOWNLOAD_RESERVA =
+  "https://github.com/LapadaM/orion-clips-releases/releases/latest";
+
+function $(id){ return document.getElementById(id); }
+function mostrar(id){
+  ["tela-carregando","tela-cadastro","tela-sucesso","tela-erro"].forEach(function(t){
+    $(t).hidden = t !== id;
+  });
+}
+function aviso(texto){
+  var el = $("aviso");
+  el.textContent = texto || "";
+  el.className = "aviso" + (texto ? " erro" : "");
+}
+function mostrarErro(titulo, texto){
+  $("erro-titulo").textContent = titulo;
+  $("erro-texto").textContent = texto;
+  $("baixar-erro").href = DOWNLOAD_RESERVA;
+  mostrar("tela-erro");
+}
+
+var token = new URLSearchParams(location.search).get("t") || "";
+
+async function chamar(metodo, corpo){
+  // A chave publishable vai SO no cabecalho apikey (nunca como Bearer).
+  var resp;
+  try {
+    resp = await fetch(SUPABASE_URL + "/functions/v1/convite" +
+      (metodo === "GET" ? "?t=" + encodeURIComponent(token) : ""), {
+      method: metodo,
+      headers: {"apikey": SUPABASE_CHAVE, "Content-Type": "application/json"},
+      body: corpo == null ? undefined : JSON.stringify(corpo)});
+  } catch(e) {
+    throw new Error("Não consegui falar com o servidor. Confira sua internet " +
+      "e tente abrir o link de novo.");
+  }
+  var dados = {};
+  try { dados = await resp.json(); } catch(e) {}
+  dados._status = resp.status;
+  return dados;
+}
+
+var TITULOS = {
+  expirado: "Este convite expirou",
+  usado: "Este convite já foi usado",
+  revogado: "Este convite foi cancelado",
+  invalido: "Link de convite inválido"
+};
+
+(async function(){
+  if (!token) {
+    mostrarErro("Link incompleto",
+      "Este endereço não tem o código do convite. Abra o link exatamente " +
+      "como você recebeu, sem cortar o final.");
+    return;
+  }
+  try {
+    var dados = await chamar("GET");
+    if (dados.ok && dados.estado === "ativo") {
+      var plano = dados.plano === "teste" ? "Teste" : "Padrão";
+      $("resumo-plano").innerHTML = "";
+      var b = document.createElement("b");
+      b.textContent = "Plano " + plano;
+      $("resumo-plano").appendChild(b);
+      $("resumo-plano").appendChild(document.createTextNode(
+        dados.dias_plano > 0
+          ? " — " + dados.dias_plano + " dias de acesso, contando de hoje."
+          : " — acesso sem vencimento."));
+      $("resumo-plano").hidden = false;
+      mostrar("tela-cadastro");
+    } else {
+      mostrarErro(TITULOS[dados.estado] || "Este link não está valendo",
+        dados.mensagem || "Peça um link novo para quem te vendeu o ORION CLIPS.");
+    }
+  } catch(e) {
+    mostrarErro("Não consegui conferir o convite", e.message);
+  }
+})();
+
+$("formulario").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  var nome = $("nome").value.trim();
+  var email = $("email").value.trim();
+  var senha = $("senha").value;
+  var senha2 = $("senha2").value;
+  aviso("");
+  if (nome.length < 2) { aviso("Escreva seu nome."); $("nome").focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    aviso("Confira o e-mail: ele não parece válido."); $("email").focus(); return;
+  }
+  if (senha.length < 8) {
+    aviso("Senha muito curta: use pelo menos 8 caracteres, misturando letras e números.");
+    $("senha").focus(); return;
+  }
+  if (senha !== senha2) {
+    aviso("As duas senhas não são iguais. Confira e tente de novo.");
+    $("senha2").focus(); return;
+  }
+  var botao = $("cadastrar");
+  botao.disabled = true;
+  botao.textContent = "Criando sua conta…";
+  try {
+    var dados = await chamar("POST",
+      {token: token, nome: nome, email: email, senha: senha});
+    if (dados.ok) {
+      $("senha").value = ""; $("senha2").value = "";
+      $("sucesso-texto").textContent = dados.mensagem ||
+        "Conta criada e plano liberado!";
+      $("baixar").href = dados.download_url || DOWNLOAD_RESERVA;
+      if (dados.versao) {
+        $("baixar").textContent =
+          "Baixar o ORION CLIPS (versão " + dados.versao + ")";
+        $("versao-download").textContent =
+          "Você vai baixar a versão " + dados.versao +
+          ", a mais recente publicada.";
+        $("versao-download").hidden = false;
+      }
+      if (dados.download_reserva || !dados.download_url) {
+        var avisoDownload = $("aviso-download");
+        avisoDownload.textContent = dados.download_aviso ||
+          "Não consegui confirmar a versão mais nova agora. O botão abre " +
+          "a página da última versão: baixe o instalador " +
+          "ORION-CLIPS-Setup mais recente de lá.";
+        avisoDownload.className = "aviso erro";
+        if (!dados.versao) {
+          $("baixar").textContent = "Ver a última versão para baixar";
+        }
+      }
+      mostrar("tela-sucesso");
+    } else if (dados.estado && TITULOS[dados.estado]) {
+      mostrarErro(TITULOS[dados.estado], dados.mensagem || "");
+    } else {
+      aviso(dados.mensagem || "Não consegui criar a conta. Tente de novo.");
+    }
+  } catch(e) {
+    aviso(e.message);
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "Criar minha conta";
+  }
+});
+</script>
+</body>
+</html>
