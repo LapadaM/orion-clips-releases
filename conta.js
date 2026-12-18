@@ -1,0 +1,745 @@
+// ORION CLIPS — pagina "Minha conta".
+//
+// Cadastro/login pelo Supabase Auth (REST), sessao guardada no
+// navegador (localStorage). Depois de entrar, quem manda na
+// situacao da conta e a Edge Function "conta" (acao "status"):
+// ela garante o teste gratis de 3 dias uma unica vez e devolve
+// plano, validade e o link de download da ultima versao.
+// Assinar/renovar chama a Edge Function "pagamento-criar" e
+// redireciona para o checkout que ela devolver.
+//
+// Regra de ouro: o visitante NUNCA ve erro cru (nem em ingles,
+// nem codigo). Toda falha vira uma frase em portugues simples.
+"use strict";
+
+(function () {
+  var CFG = (typeof window !== "undefined" && window.ORION_CONFIG) || {};
+  var SUPABASE_URL = String(CFG.SUPABASE_URL || "").replace(/\/+$/, "");
+  var SUPABASE_CHAVE = String(CFG.SUPABASE_CHAVE || "");
+  var CHAVE_SESSAO = "orion_site_sessao";
+
+  function $(id) { return document.getElementById(id); }
+
+  // ==========================================================
+  // Sessao no navegador
+  // ==========================================================
+  function guardarSessao(sessao) {
+    try { localStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao)); }
+    catch (e) { /* navegador sem armazenamento: segue so nesta aba */ }
+  }
+  function lerSessao() {
+    try {
+      var bruto = localStorage.getItem(CHAVE_SESSAO);
+      if (!bruto) return null;
+      var s = JSON.parse(bruto);
+      return (s && s.access_token) ? s : null;
+    } catch (e) { return null; }
+  }
+  function apagarSessao() {
+    try { localStorage.removeItem(CHAVE_SESSAO); } catch (e) {}
+  }
+  // Aceita a resposta do Auth (signup/login/refresh/OAuth) e
+  // normaliza para o formato guardado.
+  function sessaoDaResposta(dados, usuarioAnterior) {
+    if (!dados || !dados.access_token) return null;
+    var expira = dados.expires_at ||
+      (dados.expires_in ? Math.floor(Date.now() / 1000) + Number(dados.expires_in) : 0);
+    return {
+      access_token: dados.access_token,
+      refresh_token: dados.refresh_token || "",
+      expires_at: expira,
+      user: dados.user || usuarioAnterior || null
+    };
+  }
+
+  // ==========================================================
+  // Chamadas ao Supabase (Auth + Edge Functions)
+  // ==========================================================
+  // A chave publishable vai SO no cabecalho apikey; quem prova
+  // quem e a pessoa e o Bearer com o token da sessao dela.
+  async function chamar(caminho, opcoes) {
+    opcoes = opcoes || {};
+    var cabecalhos = {
+      "apikey": SUPABASE_CHAVE,
+      "Content-Type": "application/json"
+    };
+    if (opcoes.token) cabecalhos["Authorization"] = "Bearer " + opcoes.token;
+    var resp;
+    try {
+      resp = await fetch(SUPABASE_URL + caminho, {
+        method: opcoes.metodo || "POST",
+        headers: cabecalhos,
+        body: opcoes.corpo == null ? undefined : JSON.stringify(opcoes.corpo)
+      });
+    } catch (e) {
+      throw new Error("Não consegui falar com o servidor. Confira sua " +
+        "internet e tente de novo em instantes.");
+    }
+    var dados = {};
+    try { dados = await resp.json(); } catch (e) { dados = {}; }
+    dados._status = resp.status;
+    return dados;
+  }
+
+  function chamarFuncao(nome, corpo, token) {
+    return chamar("/functions/v1/" + nome, { corpo: corpo || {}, token: token });
+  }
+
+  // Traduz o erro do Auth para portugues simples (nunca mostra o cru).
+  function mensagemErroAuth(dados, contexto) {
+    var codigo = String((dados && (dados.error_code || dados.code ||
+      dados.error)) || "").toLowerCase();
+    var texto = String((dados && (dados.msg || dados.message ||
+      dados.error_description)) || "").toLowerCase();
+    var status = dados && dados._status;
+
+    if (status === 429 || codigo.indexOf("rate") >= 0 ||
+        texto.indexOf("rate limit") >= 0 || texto.indexOf("too many") >= 0) {
+      return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
+    }
+    if (codigo === "invalid_credentials" ||
+        texto.indexOf("invalid login credentials") >= 0) {
+      return "E-mail ou senha não conferem. Confira os dois e tente de novo. " +
+        "Se você criou a conta pelo Google, use o botão “Continuar com o Google”.";
+    }
+    if (codigo === "email_not_confirmed" ||
+        texto.indexOf("email not confirmed") >= 0) {
+      return "Seu e-mail ainda não foi confirmado. Abra a mensagem que " +
+        "enviamos para ele, clique no link de confirmação e depois entre aqui.";
+    }
+    if (codigo === "user_already_exists" || codigo === "email_exists" ||
+        texto.indexOf("already registered") >= 0 ||
+        texto.indexOf("already been registered") >= 0) {
+      return "Já existe uma conta com esse e-mail. Use a aba “Já tenho conta” " +
+        "para entrar — ou o botão do Google, se foi assim que você se cadastrou.";
+    }
+    if (codigo === "weak_password" || texto.indexOf("password") >= 0 &&
+        (texto.indexOf("weak") >= 0 || texto.indexOf("at least") >= 0)) {
+      return "Essa senha é fraca demais. Use pelo menos 8 caracteres, " +
+        "misturando letras e números.";
+    }
+    if (texto.indexOf("invalid email") >= 0 || codigo === "validation_failed") {
+      return "Confira o e-mail: ele não parece válido.";
+    }
+    if (codigo === "signup_disabled" || texto.indexOf("signups not allowed") >= 0) {
+      return "O cadastro está temporariamente fechado. Chama a gente no " +
+        "WhatsApp que a gente te ajuda a entrar.";
+    }
+    if (contexto === "cadastro") {
+      return "Não consegui criar sua conta agora. Confira os dados e tente " +
+        "de novo; se continuar, chama a gente no WhatsApp.";
+    }
+    return "Não consegui entrar agora. Confira os dados e tente de novo; " +
+      "se continuar, chama a gente no WhatsApp.";
+  }
+
+  // Renova o token se ele estiver vencido (ou quase). Devolve a
+  // sessao valida ou null (a pessoa precisa entrar de novo).
+  async function sessaoValida() {
+    var sessao = lerSessao();
+    if (!sessao) return null;
+    var agora = Math.floor(Date.now() / 1000);
+    if (!sessao.expires_at || sessao.expires_at > agora + 60) return sessao;
+    if (!sessao.refresh_token) { apagarSessao(); return null; }
+    var dados = await chamar("/auth/v1/token?grant_type=refresh_token",
+      { corpo: { refresh_token: sessao.refresh_token } });
+    var nova = sessaoDaResposta(dados, sessao.user);
+    if (!nova) { apagarSessao(); return null; }
+    guardarSessao(nova);
+    return nova;
+  }
+
+  async function buscarUsuario(sessao) {
+    if (sessao.user && sessao.user.email) return sessao.user;
+    var dados = await chamar("/auth/v1/user",
+      { metodo: "GET", token: sessao.access_token });
+    if (dados && dados.email) {
+      sessao.user = dados;
+      guardarSessao(sessao);
+      return dados;
+    }
+    return sessao.user || null;
+  }
+
+  // ==========================================================
+  // Interpretacao da resposta da funcao "conta"
+  // (aceita os nomes de campo mais provaveis, sem quebrar se o
+  // servidor mudar um nome ou outro)
+  // ==========================================================
+  function primeiro(dados, nomes) {
+    for (var i = 0; i < nomes.length; i++) {
+      var v = dados ? dados[nomes[i]] : undefined;
+      if (v !== undefined && v !== null && v !== "") return v;
+    }
+    return undefined;
+  }
+  function interpretarConta(dados) {
+    dados = dados || {};
+    var planoBruto = String(primeiro(dados,
+      ["plano", "plan", "tipo_plano", "plano_nome"]) || "").toLowerCase();
+    var estadoBruto = String(primeiro(dados,
+      ["estado", "status", "situacao", "plano_estado"]) || "").toLowerCase();
+
+    var ehTeste = planoBruto.indexOf("teste") >= 0 ||
+      planoBruto.indexOf("trial") >= 0 ||
+      estadoBruto.indexOf("teste") >= 0 ||
+      estadoBruto.indexOf("trial") >= 0 ||
+      dados.teste === true || dados.em_teste === true;
+
+    var ativo;
+    if (typeof dados.ativo === "boolean") ativo = dados.ativo;
+    else if (typeof dados.plano_ativo === "boolean") ativo = dados.plano_ativo;
+    else if (typeof dados.liberado === "boolean") ativo = dados.liberado;
+    else {
+      ativo = ["ativo", "ativa", "teste", "trial", "vigente", "liberado"]
+        .indexOf(estadoBruto) >= 0;
+    }
+    var vencido = !ativo && (estadoBruto.indexOf("venc") >= 0 ||
+      estadoBruto.indexOf("expir") >= 0 ||
+      estadoBruto.indexOf("cancel") >= 0 ||
+      estadoBruto.indexOf("inativ") >= 0 ||
+      planoBruto !== "" || dados.ja_teve_plano === true ||
+      dados.teste_usado === true);
+
+    var download = primeiro(dados,
+      ["download_url", "instalador_url", "url_download", "download"]);
+    if (download && typeof download === "object") {
+      var versaoObj = download.versao || download.version;
+      download = download.url || download.href || "";
+      if (versaoObj && !dados.versao) dados.versao = versaoObj;
+    }
+
+    var computador = primeiro(dados,
+      ["computador", "computador_ativo", "dispositivo", "dispositivo_ativo"]);
+    if (computador && typeof computador === "object") {
+      computador = computador.nome || computador.name || "1 computador";
+    }
+
+    return {
+      ok: dados.ok !== false,
+      mensagem: typeof dados.mensagem === "string" ? dados.mensagem : "",
+      nome: primeiro(dados, ["nome", "name"]) || "",
+      email: primeiro(dados, ["email"]) || "",
+      planoBruto: planoBruto,
+      ehTeste: ehTeste,
+      ativo: ativo,
+      vencido: vencido,
+      validade: primeiro(dados, ["validade", "validade_ate", "valido_ate",
+        "expira_em", "vencimento", "plano_validade", "fim", "ate"]) || "",
+      diasRestantes: primeiro(dados,
+        ["dias_restantes", "dias", "dias_restante"]),
+      downloadUrl: typeof download === "string" ? download : "",
+      versao: primeiro(dados, ["versao", "version"]) || "",
+      computador: computador ? String(computador) : ""
+    };
+  }
+
+  function formatarValidade(valor) {
+    if (!valor) return "";
+    var data = new Date(valor);
+    if (isNaN(data.getTime())) {
+      var m = String(valor).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? m[3] + "/" + m[2] + "/" + m[1] : "";
+    }
+    return data.toLocaleDateString("pt-BR",
+      { day: "2-digit", month: "2-digit", year: "numeric" });
+  }
+
+  // ==========================================================
+  // Tela
+  // ==========================================================
+  var modo = "entrar"; // ou "cadastrar"
+  var ocupado = false;
+
+  function mostrarTela(id) {
+    ["tela-carregando", "tela-entrar", "tela-conta"].forEach(function (t) {
+      var el = $(t);
+      if (el) el.hidden = t !== id;
+    });
+  }
+  function aviso(id, texto, tipo) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = texto || "";
+    el.className = "aviso" + (texto ? " " + (tipo || "erro") : "");
+  }
+  function definirModo(novo) {
+    modo = novo;
+    var cadastrar = modo === "cadastrar";
+    $("aba-entrar").setAttribute("aria-selected", String(!cadastrar));
+    $("aba-cadastrar").setAttribute("aria-selected", String(cadastrar));
+    $("campo-nome").hidden = !cadastrar;
+    $("campo-senha2").hidden = !cadastrar;
+    $("senha").setAttribute("autocomplete",
+      cadastrar ? "new-password" : "current-password");
+    $("senha").placeholder = cadastrar
+      ? "Pelo menos 8 caracteres, com letras e números" : "Sua senha";
+    $("botao-enviar").textContent = cadastrar
+      ? "Criar conta e começar o teste grátis" : "Entrar";
+    aviso("aviso-entrar", "");
+  }
+
+  function nomeDaPessoa(usuario, conta) {
+    if (conta && conta.nome) return conta.nome;
+    var meta = (usuario && usuario.user_metadata) || {};
+    return meta.nome || meta.name || meta.full_name || "";
+  }
+
+  function desenharConta(usuario, conta) {
+    var nome = nomeDaPessoa(usuario, conta);
+    var email = (usuario && usuario.email) || conta.email || "";
+    $("saudacao").textContent = nome
+      ? "Olá, " + String(nome).split(" ")[0] + "!" : "Sua conta";
+    $("conta-email").textContent = email;
+
+    var preco = CFG.PLANO_PRECO_TEXTO || "R$ 49,50";
+    var estado = $("estado-plano");
+    var baixar = $("botao-baixar");
+    var assinar = $("botao-assinar");
+    var trocarPc = $("botao-trocar-pc");
+    var ajuda = $("ajuda-instalacao");
+    var texto = $("texto-estado");
+
+    estado.hidden = false;
+    $("plano-nome").textContent = conta.ehTeste
+      ? "Teste grátis (" + (CFG.TESTE_DIAS || 3) + " dias)"
+      : (conta.planoBruto
+          ? conta.planoBruto.charAt(0).toUpperCase() + conta.planoBruto.slice(1)
+          : (CFG.PLANO_NOME || "Plano Fundador"));
+
+    var situacao = $("plano-situacao");
+    if (conta.ativo && conta.ehTeste) {
+      situacao.textContent = "Teste ativo";
+      situacao.className = "etiqueta teste";
+    } else if (conta.ativo) {
+      situacao.textContent = "Ativo";
+      situacao.className = "etiqueta ativo";
+    } else if (conta.vencido) {
+      situacao.textContent = "Vencido";
+      situacao.className = "etiqueta vencido";
+    } else {
+      situacao.textContent = "Sem plano ativo";
+      situacao.className = "etiqueta vencido";
+    }
+
+    var validadeTexto = formatarValidade(conta.validade);
+    $("linha-validade").hidden = !validadeTexto;
+    if (validadeTexto) {
+      $("validade-rotulo").textContent = conta.ativo
+        ? (conta.ehTeste ? "Teste válido até" : "Válido até") : "Venceu em";
+      $("plano-validade").textContent = validadeTexto;
+    }
+    var dias = Number(conta.diasRestantes);
+    var temDias = conta.ativo && conta.diasRestantes !== undefined &&
+      !isNaN(dias);
+    $("linha-dias").hidden = !temDias;
+    if (temDias) {
+      $("plano-dias").textContent = dias <= 0 ? "último dia"
+        : dias === 1 ? "1 dia" : dias + " dias";
+    }
+    $("linha-computador").hidden = !conta.computador;
+    if (conta.computador) $("plano-computador").textContent = conta.computador;
+
+    // Download: so com plano ativo ou teste valendo.
+    if (conta.ativo && conta.downloadUrl) {
+      baixar.href = conta.downloadUrl;
+      baixar.textContent = conta.versao
+        ? "Baixar o ORION CLIPS (versão " + conta.versao + ")"
+        : "Baixar o ORION CLIPS";
+      baixar.hidden = false;
+      ajuda.hidden = false;
+      var versaoEl = $("versao-download");
+      versaoEl.textContent = conta.versao
+        ? "Você vai baixar a versão " + conta.versao + ", a mais recente publicada."
+        : "";
+      versaoEl.hidden = !conta.versao;
+    } else {
+      baixar.hidden = true;
+      ajuda.hidden = true;
+      $("versao-download").hidden = true;
+    }
+
+    // Assinar/renovar: sempre disponivel (no teste, para ja garantir;
+    // ativo pago, para renovar; vencido, para voltar).
+    assinar.hidden = false;
+    assinar.textContent = (conta.ativo && !conta.ehTeste)
+      ? "Renovar por mais um mês — " + preco
+      : "Assinar o " + (CFG.PLANO_NOME || "Plano Fundador") + " — " + preco + "/mês";
+
+    trocarPc.hidden = !(conta.ativo || conta.computador);
+
+    if (conta.mensagem) {
+      texto.textContent = conta.mensagem;
+    } else if (conta.ativo && conta.ehTeste) {
+      texto.textContent = "Seu teste grátis está valendo. Baixe o programa, " +
+        "entre com este e-mail e senha e aproveite — sem cartão cadastrado.";
+    } else if (conta.ativo) {
+      texto.textContent = "Seu plano está ativo. Baixe sempre a última versão " +
+        "por aqui e entre no programa com este e-mail e senha.";
+    } else if (conta.vencido) {
+      texto.textContent = "Seu acesso venceu. Assine o Plano Fundador para " +
+        "voltar a usar o programa e baixar a última versão.";
+    } else {
+      texto.textContent = "Assine o Plano Fundador para liberar o programa " +
+        "e o download da última versão.";
+    }
+    if (conta.ativo && !conta.downloadUrl) {
+      aviso("aviso-conta",
+        "Seu acesso está liberado, mas o link de download não veio agora. " +
+        "Toque em “Atualizar situação da conta” ou chama a gente no WhatsApp.",
+        "info");
+    }
+    mostrarTela("tela-conta");
+  }
+
+  // Busca a situacao na funcao "conta" (garante o teste na 1a vez).
+  async function carregarConta(mensagemSucesso) {
+    var sessao = await sessaoValida();
+    if (!sessao) {
+      mostrarTela("tela-entrar");
+      aviso("aviso-entrar",
+        "Sua sessão venceu. Entre de novo para continuar.", "info");
+      return;
+    }
+    var dados = await chamarFuncao("conta", { acao: "status" },
+      sessao.access_token);
+    if (dados._status === 401) {
+      // Token recusado: tenta renovar uma vez antes de desistir.
+      apagarSessao();
+      var renovada = null;
+      if (sessao.refresh_token) {
+        var r = await chamar("/auth/v1/token?grant_type=refresh_token",
+          { corpo: { refresh_token: sessao.refresh_token } });
+        renovada = sessaoDaResposta(r, sessao.user);
+      }
+      if (renovada) {
+        guardarSessao(renovada);
+        dados = await chamarFuncao("conta", { acao: "status" },
+          renovada.access_token);
+        sessao = renovada;
+      }
+    }
+    if (dados._status === 401 || dados._status === 403) {
+      apagarSessao();
+      mostrarTela("tela-entrar");
+      aviso("aviso-entrar",
+        "Sua sessão venceu. Entre de novo para continuar.", "info");
+      return;
+    }
+    var conta = interpretarConta(dados);
+    if (!conta.ok) {
+      throw new Error(conta.mensagem ||
+        "Não consegui conferir a situação da sua conta agora. " +
+        "Tente de novo em instantes ou chama a gente no WhatsApp.");
+    }
+    var usuario = await buscarUsuario(sessao);
+    desenharConta(usuario, conta);
+    if (mensagemSucesso) aviso("aviso-conta", mensagemSucesso, "ok");
+  }
+
+  // ==========================================================
+  // Acoes
+  // ==========================================================
+  async function enviarFormulario(ev) {
+    ev.preventDefault();
+    if (ocupado) return;
+    var email = $("email").value.trim();
+    var senha = $("senha").value;
+    aviso("aviso-entrar", "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      aviso("aviso-entrar", "Confira o e-mail: ele não parece válido.");
+      $("email").focus();
+      return;
+    }
+    if (modo === "cadastrar") {
+      var nome = $("nome").value.trim();
+      if (nome.length < 2) {
+        aviso("aviso-entrar", "Escreva seu nome.");
+        $("nome").focus();
+        return;
+      }
+      if (senha.length < 8) {
+        aviso("aviso-entrar", "Senha muito curta: use pelo menos 8 " +
+          "caracteres, misturando letras e números.");
+        $("senha").focus();
+        return;
+      }
+      if (senha !== $("senha2").value) {
+        aviso("aviso-entrar", "As duas senhas não são iguais. Confira e tente de novo.");
+        $("senha2").focus();
+        return;
+      }
+    } else if (!senha) {
+      aviso("aviso-entrar", "Digite sua senha.");
+      $("senha").focus();
+      return;
+    }
+
+    ocupado = true;
+    var botao = $("botao-enviar");
+    var textoBotao = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = modo === "cadastrar" ? "Criando sua conta…" : "Entrando…";
+    try {
+      if (modo === "cadastrar") {
+        var dadosCadastro = await chamar("/auth/v1/signup", {
+          corpo: { email: email, password: senha,
+                   data: { nome: $("nome").value.trim() } }
+        });
+        var sessaoNova = sessaoDaResposta(dadosCadastro);
+        if (sessaoNova) {
+          guardarSessao(sessaoNova);
+          $("senha").value = ""; $("senha2").value = "";
+          await carregarConta("Conta criada! Seu teste grátis de " +
+            (CFG.TESTE_DIAS || 3) + " dias já está valendo.");
+          return;
+        }
+        // Sem sessao na resposta: ou precisa confirmar o e-mail,
+        // ou a conta ja existia (o Supabase nao entrega isso de
+        // bandeja, para nao vazar quem ja e cadastrado).
+        var identidades = dadosCadastro.user &&
+          dadosCadastro.user.identities;
+        if (dadosCadastro._status < 400 &&
+            (!identidades || identidades.length === 0)) {
+          definirModo("entrar");
+          aviso("aviso-entrar",
+            "Esse e-mail já tem conta por aqui. Entre com sua senha — ou " +
+            "pelo botão do Google, se foi assim que você se cadastrou.", "info");
+          return;
+        }
+        if (dadosCadastro._status < 400) {
+          definirModo("entrar");
+          aviso("aviso-entrar",
+            "Conta criada! Enviamos um link de confirmação para o seu " +
+            "e-mail: clique nele e depois entre aqui para começar o teste.",
+            "ok");
+          return;
+        }
+        aviso("aviso-entrar", mensagemErroAuth(dadosCadastro, "cadastro"));
+      } else {
+        var dadosLogin = await chamar(
+          "/auth/v1/token?grant_type=password",
+          { corpo: { email: email, password: senha } });
+        var sessao = sessaoDaResposta(dadosLogin);
+        if (!sessao) {
+          aviso("aviso-entrar", mensagemErroAuth(dadosLogin, "entrar"));
+          return;
+        }
+        guardarSessao(sessao);
+        $("senha").value = "";
+        await carregarConta();
+      }
+    } catch (e) {
+      aviso("aviso-entrar", e.message);
+    } finally {
+      ocupado = false;
+      botao.disabled = false;
+      botao.textContent = textoBotao;
+    }
+  }
+
+  function entrarComGoogle() {
+    // Volta para esta mesma pagina; o retorno vem no # da URL e
+    // e tratado em tratarRetornoGoogle(). O endereco desta pagina
+    // precisa estar liberado no Supabase (Authentication > URL
+    // Configuration > Redirect URLs).
+    var destino;
+    try { destino = new URL("conta.html", location.href).href; }
+    catch (e) { destino = location.href.split("#")[0]; }
+    location.href = SUPABASE_URL + "/auth/v1/authorize?provider=google" +
+      "&redirect_to=" + encodeURIComponent(destino);
+  }
+
+  // Retorno do Google: #access_token=...&refresh_token=...
+  // (ou #error=... se a pessoa cancelou / algo falhou).
+  function tratarRetornoGoogle() {
+    if (!location.hash || location.hash.length < 2) return false;
+    var params = new URLSearchParams(location.hash.slice(1));
+    if (params.get("error") || params.get("error_code")) {
+      history.replaceState(null, "", location.pathname + location.search);
+      mostrarTela("tela-entrar");
+      aviso("aviso-entrar",
+        "O login com o Google não foi concluído. Tente de novo ou entre " +
+        "com e-mail e senha.");
+      return true;
+    }
+    var token = params.get("access_token");
+    if (!token) return false;
+    var sessao = sessaoDaResposta({
+      access_token: token,
+      refresh_token: params.get("refresh_token") || "",
+      expires_in: params.get("expires_in") || 3600
+    });
+    if (sessao) guardarSessao(sessao);
+    // Tira os tokens da barra de endereco.
+    history.replaceState(null, "", location.pathname + location.search);
+    return !!sessao;
+  }
+
+  async function assinar() {
+    if (ocupado) return;
+    ocupado = true;
+    var botao = $("botao-assinar");
+    var textoBotao = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = "Preparando o pagamento…";
+    aviso("aviso-conta", "");
+    try {
+      var sessao = await sessaoValida();
+      if (!sessao) {
+        mostrarTela("tela-entrar");
+        aviso("aviso-entrar", "Sua sessão venceu. Entre de novo para assinar.", "info");
+        return;
+      }
+      var dados = await chamarFuncao("pagamento-criar", {}, sessao.access_token);
+      var url = primeiro(dados, ["checkout_url", "url_checkout", "url",
+        "link", "init_point", "checkout"]);
+      if (url && typeof url === "object") url = url.url || url.href;
+      if (dados.ok !== false && typeof url === "string" &&
+          /^https:\/\//i.test(url)) {
+        aviso("aviso-conta",
+          "Estamos te levando para a página segura de pagamento…", "info");
+        location.href = url;
+        return;
+      }
+      aviso("aviso-conta",
+        (typeof dados.mensagem === "string" && dados.mensagem) ||
+        "Não consegui abrir o pagamento agora. Tente de novo em instantes " +
+        "ou chama a gente no WhatsApp que a gente resolve com você.");
+    } catch (e) {
+      aviso("aviso-conta", e.message);
+    } finally {
+      ocupado = false;
+      botao.disabled = false;
+      botao.textContent = textoBotao;
+    }
+  }
+
+  async function trocarComputador() {
+    if (ocupado) return;
+    var confirmou = confirm(
+      "Trocar de computador?\n\n" +
+      "O computador atual vai perder o acesso e o próximo computador em " +
+      "que você entrar no programa vira o ativo da sua conta.\n\n" +
+      "Use isso só se você realmente trocou de PC.");
+    if (!confirmou) return;
+    ocupado = true;
+    var botao = $("botao-trocar-pc");
+    botao.disabled = true;
+    aviso("aviso-conta", "");
+    try {
+      var sessao = await sessaoValida();
+      if (!sessao) {
+        mostrarTela("tela-entrar");
+        aviso("aviso-entrar", "Sua sessão venceu. Entre de novo para continuar.", "info");
+        return;
+      }
+      var dados = await chamarFuncao("conta",
+        { acao: "trocar-computador" }, sessao.access_token);
+      if (dados.ok === false || dados._status >= 400) {
+        aviso("aviso-conta",
+          (typeof dados.mensagem === "string" && dados.mensagem) ||
+          "Não consegui trocar de computador agora. Tente de novo em " +
+          "instantes ou chama a gente no WhatsApp.");
+        return;
+      }
+      await carregarConta(
+        (typeof dados.mensagem === "string" && dados.mensagem) ||
+        "Pronto! Agora entre no programa pelo computador novo: ele vira o " +
+        "ativo da sua conta.");
+    } catch (e) {
+      aviso("aviso-conta", e.message);
+    } finally {
+      ocupado = false;
+      botao.disabled = false;
+    }
+  }
+
+  async function sair() {
+    var sessao = lerSessao();
+    apagarSessao();
+    mostrarTela("tela-entrar");
+    definirModo("entrar");
+    aviso("aviso-entrar", "Você saiu da conta. Até logo!", "ok");
+    if (sessao && sessao.access_token) {
+      // Avisa o servidor (sem travar a tela se falhar).
+      chamar("/auth/v1/logout", { token: sessao.access_token })
+        .catch(function () {});
+    }
+  }
+
+  // Retorno do checkout: ?pagamento=sucesso / pendente / erro
+  function mensagemRetornoPagamento() {
+    var params = new URLSearchParams(location.search);
+    var valor = (params.get("pagamento") || params.get("retorno") || "")
+      .toLowerCase();
+    if (!valor) return "";
+    history.replaceState(null, "", location.pathname);
+    if (["sucesso", "aprovado", "ok", "pago"].indexOf(valor) >= 0) {
+      return "Pagamento recebido! Se o plano ainda não aparecer como ativo, " +
+        "toque em “Atualizar situação da conta” em alguns instantes.";
+    }
+    if (["pendente", "processando", "aguardando"].indexOf(valor) >= 0) {
+      return "Seu pagamento está sendo confirmado. Assim que aprovar, o " +
+        "plano aparece ativo aqui — toque em “Atualizar situação da conta”.";
+    }
+    return "O pagamento não foi concluído. Você pode tentar de novo pelo " +
+      "botão de assinar, sem pressa.";
+  }
+
+  async function iniciar() {
+    $("aba-entrar").addEventListener("click", function () { definirModo("entrar"); });
+    $("aba-cadastrar").addEventListener("click", function () { definirModo("cadastrar"); });
+    $("formulario").addEventListener("submit", enviarFormulario);
+    $("botao-google").addEventListener("click", entrarComGoogle);
+    $("botao-assinar").addEventListener("click", assinar);
+    $("botao-trocar-pc").addEventListener("click", trocarComputador);
+    $("botao-sair").addEventListener("click", sair);
+    $("botao-atualizar").addEventListener("click", async function () {
+      aviso("aviso-conta", "Conferindo sua conta…", "info");
+      try { await carregarConta("Situação atualizada."); }
+      catch (e) { aviso("aviso-conta", e.message); }
+    });
+
+    // Link "conta.html?criar=1" (ex.: botoes de teste gratis)
+    // ja abre na aba de cadastro.
+    if (new URLSearchParams(location.search).get("criar") === "1") {
+      definirModo("cadastrar");
+    } else {
+      definirModo("entrar");
+    }
+
+    var voltouDoGoogle = tratarRetornoGoogle();
+    var mensagemPagamento = mensagemRetornoPagamento();
+
+    if (!lerSessao()) {
+      if (!voltouDoGoogle) mostrarTela("tela-entrar");
+      return;
+    }
+    mostrarTela("tela-carregando");
+    try {
+      await carregarConta(mensagemPagamento || "");
+    } catch (e) {
+      mostrarTela("tela-conta");
+      aviso("aviso-conta", e.message);
+    }
+  }
+
+  if (typeof document !== "undefined" && document.getElementById("formulario")) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", iniciar);
+    } else {
+      iniciar();
+    }
+  }
+
+  // Exportado so para teste automatizado (node); no navegador nao faz nada.
+  var api = {
+    interpretarConta: interpretarConta,
+    formatarValidade: formatarValidade,
+    mensagemErroAuth: mensagemErroAuth,
+    sessaoDaResposta: sessaoDaResposta
+  };
+  if (typeof window !== "undefined") window.ORION_CONTA = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})();

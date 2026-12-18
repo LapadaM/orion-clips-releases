@@ -1,0 +1,263 @@
+// ORION CLIPS — comportamento compartilhado das paginas do site:
+// links de WhatsApp, video de demonstracao, live incorporada,
+// agenda e gravacoes. Tudo vem do config.js (window.ORION_CONFIG).
+"use strict";
+
+(function () {
+  var CFG = (typeof window !== "undefined" && window.ORION_CONFIG) || {};
+
+  function $(id) { return document.getElementById(id); }
+
+  // ---------- WhatsApp ----------
+  // Numero placeholder (so zeros) nao abre conversa: avisa na tela.
+  function whatsappConfigurado() {
+    var n = String(CFG.WHATSAPP_NUMERO || "").replace(/\D/g, "");
+    return n.length >= 12 && !/^0+$/.test(n.slice(2));
+  }
+  function linkWhatsapp() {
+    var n = String(CFG.WHATSAPP_NUMERO || "").replace(/\D/g, "");
+    var texto = encodeURIComponent(CFG.WHATSAPP_MENSAGEM ||
+      "Olá! Quero saber mais sobre o ORION CLIPS.");
+    return "https://wa.me/" + n + "?text=" + texto;
+  }
+  function ligarWhatsapp() {
+    var links = document.querySelectorAll("[data-whatsapp]");
+    Array.prototype.forEach.call(links, function (a) {
+      if (whatsappConfigurado()) {
+        a.href = linkWhatsapp();
+        a.target = "_blank";
+        a.rel = "noopener";
+      } else {
+        a.href = "#";
+        a.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          alert("O WhatsApp de contato ainda está sendo configurado. " +
+            "Volte em breve ou crie sua conta para testar grátis.");
+        });
+      }
+    });
+  }
+
+  // ---------- video incorporado (YouTube / Vimeo / mp4) ----------
+  function idYoutube(url) {
+    if (!url) return "";
+    var u = String(url).trim();
+    var m = u.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_-]{11}$/.test(u)) return u; // colaram so o codigo
+    return "";
+  }
+  function urlEmbedVideo(url) {
+    var u = String(url || "").trim();
+    if (!u) return "";
+    var yt = idYoutube(u);
+    if (yt) return "https://www.youtube-nocookie.com/embed/" + yt + "?rel=0";
+    var vimeo = u.match(/vimeo\.com\/(\d+)/);
+    if (vimeo) return "https://player.vimeo.com/video/" + vimeo[1];
+    return "";
+  }
+  function montarVideo(caixa, url, titulo) {
+    if (!caixa) return false;
+    var u = String(url || "").trim();
+    if (!u) return false;
+    caixa.innerHTML = "";
+    if (/\.mp4($|\?)/i.test(u)) {
+      var video = document.createElement("video");
+      video.src = u;
+      video.controls = true;
+      video.preload = "metadata";
+      video.setAttribute("aria-label", titulo || "Video");
+      caixa.appendChild(video);
+      return true;
+    }
+    var embed = urlEmbedVideo(u);
+    if (!embed) return false;
+    var iframe = document.createElement("iframe");
+    iframe.src = embed;
+    iframe.title = titulo || "Video";
+    iframe.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture";
+    iframe.allowFullscreen = true;
+    iframe.loading = "lazy";
+    caixa.appendChild(iframe);
+    return true;
+  }
+  function ligarVideoDemo() {
+    var caixa = $("video-demo");
+    if (!caixa) return;
+    // Sem VIDEO_DEMO_URL no config, fica o espaco "em breve" do HTML.
+    montarVideo(caixa, CFG.VIDEO_DEMO_URL, "Demonstração do ORION CLIPS");
+  }
+
+  // ---------- live incorporada (transmissoes.html) ----------
+  function canalTwitch() {
+    var c = String(CFG.CANAL_TWITCH || "").trim();
+    var m = c.match(/twitch\.tv\/([A-Za-z0-9_]+)/i);
+    if (m) return m[1];
+    return c.replace(/^@/, "");
+  }
+  function canalYoutubeId() {
+    var c = String(CFG.CANAL_YOUTUBE || "").trim();
+    var m = c.match(/youtube\.com\/channel\/(UC[A-Za-z0-9_-]+)/i);
+    if (m) return m[1];
+    if (/^UC[A-Za-z0-9_-]{10,}$/.test(c)) return c;
+    return "";
+  }
+  function linkCanalYoutube() {
+    var c = String(CFG.CANAL_YOUTUBE || "").trim();
+    if (!c) return "";
+    if (/^https?:\/\//i.test(c)) return c;
+    if (c.charAt(0) === "@") return "https://www.youtube.com/" + c;
+    if (/^UC/.test(c)) return "https://www.youtube.com/channel/" + c;
+    return "https://www.youtube.com/@" + c;
+  }
+  function montarLive() {
+    var caixa = $("live-incorporada");
+    if (!caixa) return;
+    var plataforma = String(CFG.LIVE_PLATAFORMA || "youtube").toLowerCase();
+    var iframe = null;
+
+    if (plataforma === "twitch" && canalTwitch()) {
+      iframe = document.createElement("iframe");
+      // A Twitch exige o dominio da pagina no parametro "parent".
+      var pai = (typeof location !== "undefined" && location.hostname) || "localhost";
+      iframe.src = "https://player.twitch.tv/?channel=" +
+        encodeURIComponent(canalTwitch()) + "&parent=" + encodeURIComponent(pai);
+      iframe.title = "Transmissão ao vivo na Twitch";
+    } else if (CFG.LIVE_YOUTUBE_VIDEO_URL && idYoutube(CFG.LIVE_YOUTUBE_VIDEO_URL)) {
+      montarVideo(caixa, CFG.LIVE_YOUTUBE_VIDEO_URL, "Transmissão ao vivo no YouTube");
+      return;
+    } else if (canalYoutubeId()) {
+      iframe = document.createElement("iframe");
+      iframe.src = "https://www.youtube.com/embed/live_stream?channel=" +
+        encodeURIComponent(canalYoutubeId());
+      iframe.title = "Transmissão ao vivo no YouTube";
+    } else if (canalTwitch()) {
+      // Sem canal do YouTube incorporavel, usa a Twitch se houver.
+      var pai2 = (typeof location !== "undefined" && location.hostname) || "localhost";
+      iframe = document.createElement("iframe");
+      iframe.src = "https://player.twitch.tv/?channel=" +
+        encodeURIComponent(canalTwitch()) + "&parent=" + encodeURIComponent(pai2);
+      iframe.title = "Transmissão ao vivo na Twitch";
+    }
+
+    if (iframe) {
+      iframe.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture";
+      iframe.allowFullscreen = true;
+      caixa.innerHTML = "";
+      caixa.appendChild(iframe);
+    }
+    // Sem canal configurado, fica o aviso "em breve" que ja esta no HTML.
+
+    // Botoes "assistir no canal" so aparecem com canal preenchido.
+    var btnYt = $("assistir-youtube");
+    if (btnYt && linkCanalYoutube()) {
+      btnYt.href = linkCanalYoutube();
+      btnYt.hidden = false;
+    }
+    var btnTw = $("assistir-twitch");
+    if (btnTw && canalTwitch()) {
+      btnTw.href = "https://www.twitch.tv/" + canalTwitch();
+      btnTw.hidden = false;
+    }
+  }
+
+  // ---------- agenda e gravacoes (transmissoes.html) ----------
+  function preencherAgenda() {
+    var agenda = CFG.AGENDA_LIVES || {};
+    [["ensino", "agenda-ensino"], ["demonstracao", "agenda-demonstracao"]]
+      .forEach(function (par) {
+        var dados = agenda[par[0]];
+        var caixa = $(par[1]);
+        if (!dados || !caixa) return;
+        var titulo = caixa.querySelector("[data-agenda-titulo]");
+        var quando = caixa.querySelector("[data-agenda-quando]");
+        var descricao = caixa.querySelector("[data-agenda-descricao]");
+        if (titulo && dados.titulo) titulo.textContent = dados.titulo;
+        if (quando) {
+          quando.textContent = [dados.dias, dados.horario]
+            .filter(Boolean).join(" · ");
+        }
+        if (descricao && dados.descricao) descricao.textContent = dados.descricao;
+      });
+  }
+  function formatarData(iso) {
+    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return String(iso || "");
+    return m[3] + "/" + m[2] + "/" + m[1];
+  }
+  function preencherGravacoes() {
+    var grade = $("gravacoes");
+    var vazio = $("gravacoes-vazio");
+    if (!grade) return;
+    var lista = Array.isArray(CFG.GRAVACOES) ? CFG.GRAVACOES : [];
+    lista = lista.filter(function (g) { return g && g.url; });
+    if (!lista.length) {
+      grade.hidden = true;
+      if (vazio) vazio.hidden = false;
+      return;
+    }
+    if (vazio) vazio.hidden = true;
+    grade.innerHTML = "";
+    lista.forEach(function (g) {
+      var a = document.createElement("a");
+      a.className = "cartao gravacao";
+      a.href = g.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      var data = document.createElement("div");
+      data.className = "data";
+      data.textContent = formatarData(g.data);
+      var titulo = document.createElement("h3");
+      titulo.textContent = g.titulo || "Gravação da live";
+      var assistir = document.createElement("span");
+      assistir.className = "assistir";
+      assistir.textContent = "▶ Assistir à gravação";
+      a.appendChild(data);
+      a.appendChild(titulo);
+      a.appendChild(assistir);
+      grade.appendChild(a);
+    });
+  }
+
+  // ---------- preco/textos vindos do config ----------
+  function preencherTextos() {
+    var precos = document.querySelectorAll("[data-plano-preco]");
+    Array.prototype.forEach.call(precos, function (el) {
+      if (CFG.PLANO_PRECO_TEXTO) el.textContent = CFG.PLANO_PRECO_TEXTO;
+    });
+    var anos = document.querySelectorAll("[data-ano]");
+    Array.prototype.forEach.call(anos, function (el) {
+      el.textContent = String(new Date().getFullYear());
+    });
+  }
+
+  function iniciar() {
+    ligarWhatsapp();
+    ligarVideoDemo();
+    montarLive();
+    preencherAgenda();
+    preencherGravacoes();
+    preencherTextos();
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", iniciar);
+    } else {
+      iniciar();
+    }
+  }
+
+  // Exportado so para teste automatizado (node); no navegador nao faz nada.
+  var api = {
+    idYoutube: idYoutube,
+    urlEmbedVideo: urlEmbedVideo,
+    canalTwitch: canalTwitch,
+    canalYoutubeId: canalYoutubeId,
+    linkCanalYoutube: linkCanalYoutube,
+    whatsappConfigurado: whatsappConfigurado,
+    formatarData: formatarData
+  };
+  if (typeof window !== "undefined") window.ORION_SITE = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})();

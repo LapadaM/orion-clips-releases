@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Minha conta — ORION CLIPS</title>
+<meta name="description" content="Crie sua conta do ORION CLIPS, comece o teste grátis de 3 dias sem cartão, baixe o programa e gerencie seu plano.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="logo" href="index.html">ORION <span>CLIPS</span></a>
+    <nav class="menu" aria-label="Menu principal">
+      <a href="index.html#o-que-faz">O que faz</a>
+      <a href="index.html#plano">Plano</a>
+      <a href="transmissoes.html">Transmissões ao vivo</a>
+      <a href="conta.html" aria-current="page">Minha conta</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="conta-caixa">
+        <h1 class="centro" style="font-size:34px">Minha conta</h1>
+        <p class="subtitulo centro" style="margin-left:auto;margin-right:auto;font-size:16.5px">
+        Crie sua conta para começar o <b>teste grátis de 3 dias</b> (sem cartão)
+        e baixar o programa. Já tem conta? É só entrar.</p>
+
+        <!-- carregando -->
+        <div class="cartao" id="tela-carregando">
+          <h3>Um instante…</h3>
+          <p>Estamos conferindo se você já está conectado.</p>
+        </div>
+
+        <!-- entrar / cadastrar -->
+        <div class="cartao" id="tela-entrar" hidden>
+          <div class="abas" role="tablist" aria-label="Entrar ou criar conta">
+            <button type="button" id="aba-entrar" role="tab" aria-selected="true">Já tenho conta</button>
+            <button type="button" id="aba-cadastrar" role="tab" aria-selected="false">Criar conta grátis</button>
+          </div>
+
+          <button type="button" class="botao-google" id="botao-google">
+            <span class="g" aria-hidden="true">G</span> Continuar com o Google
+          </button>
+          <div class="ou">ou com e-mail e senha</div>
+
+          <form id="formulario" novalidate>
+            <div id="campo-nome" hidden>
+              <label for="nome">Seu nome</label>
+              <input id="nome" type="text" autocomplete="name" placeholder="Nome e sobrenome">
+            </div>
+            <label for="email">Seu e-mail</label>
+            <input id="email" type="email" autocomplete="email" placeholder="voce@exemplo.com">
+            <label for="senha">Senha</label>
+            <input id="senha" type="password" autocomplete="current-password"
+              placeholder="Sua senha">
+            <div id="campo-senha2" hidden>
+              <label for="senha2">Repita a senha</label>
+              <input id="senha2" type="password" autocomplete="new-password"
+                placeholder="Pelo menos 8 caracteres, com letras e números">
+            </div>
+            <div class="aviso" id="aviso-entrar" role="alert"></div>
+            <button class="botao bloco" id="botao-enviar" type="submit"
+              style="margin-top:20px">Entrar</button>
+          </form>
+          <p class="muda" style="font-size:13.5px;margin-top:16px">
+          Guarde bem seu e-mail e sua senha: é com eles que você entra no
+          programa. Nunca pedimos sua senha por WhatsApp ou e-mail.</p>
+        </div>
+
+        <!-- conta conectada -->
+        <div class="cartao" id="tela-conta" hidden>
+          <h3 id="saudacao">Sua conta</h3>
+          <p class="muda" id="conta-email" style="font-size:14.5px"></p>
+
+          <div class="aviso" id="aviso-conta" role="alert"></div>
+
+          <div class="estado-plano" id="estado-plano" hidden>
+            <div class="linha">
+              <span class="rotulo">Plano</span>
+              <span class="valor" id="plano-nome">—</span>
+            </div>
+            <div class="linha">
+              <span class="rotulo">Situação</span>
+              <span class="valor"><span class="etiqueta ativo" id="plano-situacao">—</span></span>
+            </div>
+            <div class="linha" id="linha-validade" hidden>
+              <span class="rotulo" id="validade-rotulo">Válido até</span>
+              <span class="valor" id="plano-validade">—</span>
+            </div>
+            <div class="linha" id="linha-dias" hidden>
+              <span class="rotulo">Tempo restante</span>
+              <span class="valor" id="plano-dias">—</span>
+            </div>
+            <div class="linha" id="linha-computador" hidden>
+              <span class="rotulo">Computador ativo</span>
+              <span class="valor" id="plano-computador">—</span>
+            </div>
+          </div>
+
+          <p class="muda" id="texto-estado" style="font-size:15px"></p>
+
+          <div class="acoes-conta">
+            <a class="botao grande bloco" id="botao-baixar" href="#" hidden>
+              Baixar o ORION CLIPS</a>
+            <p class="muda centro" id="versao-download" style="font-size:13.5px;margin:0" hidden></p>
+            <button type="button" class="botao bloco" id="botao-assinar" hidden>
+              Assinar o Plano Fundador — <span data-plano-preco>R$ 49,50</span>/mês</button>
+            <button type="button" class="botao secundario bloco" id="botao-trocar-pc" hidden>
+              Trocar de computador</button>
+            <button type="button" class="botao secundario bloco" id="botao-atualizar">
+              Atualizar situação da conta</button>
+          </div>
+
+          <div id="ajuda-instalacao" hidden>
+            <p class="muda" style="font-size:14px;margin-top:18px">
+            Depois de baixar: abra o instalador e siga os passos na tela.
+            Se o Windows mostrar o aviso azul de proteção, clique em
+            <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>
+            (<a href="index.html#instalacao">passo a passo aqui</a>).
+            Ao abrir o programa, entre com o mesmo e-mail e senha desta conta.
+            Na primeira abertura ele baixa sozinho o que falta, com barrinha
+            de progresso — é só dessa vez.</p>
+          </div>
+
+          <p class="centro" style="margin-top:20px">
+            <button type="button" class="link-botao" id="botao-sair">Sair da conta</button>
+          </p>
+        </div>
+
+        <p class="muda centro" style="font-size:13.5px;margin-top:20px">
+        Problemas para entrar ou baixar?
+        <a href="#" data-whatsapp>Chama no WhatsApp</a> que a gente ajuda.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="logo">ORION <span>CLIPS</span></div>
+    <p><a href="index.html">Página inicial</a> ·
+    <a href="transmissoes.html">Transmissões ao vivo</a> ·
+    <a href="#" data-whatsapp>Falar no WhatsApp</a></p>
+    <p>© <span data-ano>2026</span> ORION CLIPS. Nunca pedimos sua senha por
+    WhatsApp ou e-mail: ela só é digitada aqui no site e no programa.</p>
+  </div>
+</footer>
+
+<a class="whatsapp-flutuante" href="#" data-whatsapp
+   aria-label="Falar com o ORION CLIPS no WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+  <span>Falar no WhatsApp</span>
+</a>
+
+<script src="config.js"></script>
+<script src="site.js"></script>
+<script src="conta.js"></script>
+</body>
+</html>
