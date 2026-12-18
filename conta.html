@@ -16,7 +16,6 @@
     <nav class="menu" aria-label="Menu principal">
       <a href="index.html#o-que-faz">O que faz</a>
       <a href="index.html#plano">Plano</a>
-      <a href="transmissoes.html">Transmissões ao vivo</a>
       <a href="conta.html" aria-current="page">Minha conta</a>
     </nav>
   </div>
@@ -128,6 +127,136 @@
             de progresso — é só dessa vez.</p>
           </div>
 
+
+          <!-- aulas ao vivo: so com plano ativo ou teste (conta.js libera) -->
+          <div id="aulas-ao-vivo" hidden>
+            <hr style="border:none;border-top:1px solid var(--borda,#2a3a5f);margin:26px 0">
+            <h3>🎓 Aulas para clientes</h3>
+            <div class="abas" role="tablist" aria-label="Aulas ao vivo ou gravadas">
+              <button type="button" id="aba-aulas-vivo" role="tab" aria-selected="true">Ao vivo</button>
+              <button type="button" id="aba-aulas-gravadas" role="tab" aria-selected="false">Videoaulas gravadas</button>
+            </div>
+            <div id="painel-aulas-vivo">
+            <p class="muda" style="font-size:15px">Aqui dentro da sua conta
+            você assiste às aulas ao vivo: uma pessoa explicando as funções
+            do programa e os comandos básicos para quem recém comprou, e
+            lives com outros clientes para tirar dúvidas.</p>
+            <div class="video-caixa" id="live-incorporada" style="margin-top:14px">
+              <div class="video-vazio">
+                <div class="play" aria-hidden="true"></div>
+                <strong>Nenhuma aula no ar agora</strong>
+                <span>Quando a aula começar, ela aparece aqui mesmo.
+                Confira a agenda aqui embaixo e volte no horário — ou
+                assista às gravações anteriores.</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+              <a class="botao secundario" id="assistir-youtube" href="#" target="_blank" rel="noopener" hidden>Assistir no YouTube</a>
+              <a class="botao secundario" id="assistir-twitch" href="#" target="_blank" rel="noopener" hidden>Assistir na Twitch</a>
+            </div>
+            <div class="grade agenda" style="margin-top:20px">
+              <article class="cartao" id="agenda-ensino">
+                <div class="icone" aria-hidden="true">🎓</div>
+                <h3 data-agenda-titulo>Aula para iniciantes</h3>
+                <p class="quando" data-agenda-quando>Segunda a sexta · 19h (horário de Brasília)</p>
+                <p data-agenda-descricao>Para quem recém comprou: comandos
+                básicos, primeira configuração e os primeiros cortes, com
+                uma pessoa explicando ao vivo.</p>
+              </article>
+              <article class="cartao" id="agenda-demonstracao">
+                <div class="icone" aria-hidden="true">💬</div>
+                <h3 data-agenda-titulo>Live de dúvidas com clientes</h3>
+                <p class="quando" data-agenda-quando>Quarta-feira · 20h (horário de Brasília)</p>
+                <p data-agenda-descricao>Encontro ao vivo com vários clientes
+                para tirar dúvidas, mostrar funções e trocar ideias.</p>
+              </article>
+            </div>
+            </div>
+            <div id="painel-aulas-gravadas" hidden>
+              <p class="muda" style="font-size:15px">Assista quando quiser:
+              as aulas gravadas ficam aqui, da mais nova para a mais antiga.</p>
+              <div class="grade" id="gravacoes" hidden></div>
+              <p class="muda" id="gravacoes-vazio" style="font-size:14.5px">
+              As primeiras videoaulas estão chegando: assim que as aulas
+              começarem, elas ficam aqui para você assistir quando quiser.</p>
+            </div>
+          </div>
+
+
+          <!-- ferramentas do cliente: so plano ativo/teste -->
+          <div id="ferramentas-cliente" hidden>
+            <hr style="border:none;border-top:1px solid var(--borda,#2a3a5f);margin:26px 0">
+            <h3>🧰 Ferramentas do cliente</h3>
+
+            <h4>Análise de canal com IA</h4>
+            <p class="muda" style="font-size:14.5px">Usa a sua chave
+            gratuita do Gemini ou do Groq, guardada só neste navegador e
+            enviada só para o provedor. Sem chave, esta ferramenta não
+            roda e o resto do painel funciona normal.</p>
+            <label for="ia-provedor">Provedor da IA</label>
+            <select id="ia-provedor"><option value="gemini">Gemini (Google)</option>
+            <option value="groq">Groq</option></select>
+            <label for="ia-chave">Sua chave gratuita</label>
+            <input id="ia-chave" type="password" autocomplete="off"
+              placeholder="Cole sua chave aqui">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+              <button type="button" class="botao secundario" id="botao-salvar-ia">Guardar chave neste navegador</button>
+              <button type="button" class="botao secundario" id="botao-apagar-ia">Apagar chave</button>
+            </div>
+            <div class="aviso" id="aviso-ia" role="alert"></div>
+            <label for="analise-canal">Nome ou link do canal</label>
+            <input id="analise-canal" type="text" placeholder="@seucanal">
+            <label for="analise-rede">Rede</label>
+            <select id="analise-rede"><option>TikTok</option><option>YouTube</option>
+            <option>Twitch</option><option>Kick</option><option>Instagram</option>
+            <option>Kwai</option></select>
+            <label for="analise-nicho">Nicho (opcional)</label>
+            <input id="analise-nicho" type="text" placeholder="Ex.: gameplay, podcast, react">
+            <button type="button" class="botao bloco" id="botao-analisar" style="margin-top:14px">Analisar meu canal</button>
+            <div class="aviso" id="aviso-analise" role="alert"></div>
+            <pre id="resultado-analise" hidden style="white-space:pre-wrap"></pre>
+
+            <h4 style="margin-top:26px">Melhor horário para postar</h4>
+            <label for="horario-rede">Rede</label>
+            <select id="horario-rede"><option value="tiktok">TikTok</option>
+            <option value="youtube">YouTube Shorts</option>
+            <option value="instagram">Instagram Reels</option>
+            <option value="kwai">Kwai</option><option value="facebook">Facebook</option>
+            <option value="x">X</option></select>
+            <button type="button" class="botao bloco" id="botao-horario" style="margin-top:14px">Ver horários sugeridos</button>
+            <div id="resultado-horario" hidden style="margin-top:12px"></div>
+
+            <h4 style="margin-top:26px">Resultados dos cortes</h4>
+            <label for="resultado-titulo">Título do corte</label>
+            <input id="resultado-titulo" type="text">
+            <label for="resultado-rede">Rede</label>
+            <select id="resultado-rede"><option>TikTok</option><option>YouTube</option>
+            <option>Instagram</option><option>Kwai</option><option>Facebook</option>
+            <option>X</option></select>
+            <label for="resultado-views">Visualizações</label>
+            <input id="resultado-views" type="number" min="0" value="0">
+            <label for="resultado-curtidas">Curtidas</label>
+            <input id="resultado-curtidas" type="number" min="0" value="0">
+            <label for="resultado-comentarios">Comentários</label>
+            <input id="resultado-comentarios" type="number" min="0" value="0">
+            <label for="resultado-compartilhamentos">Compartilhamentos</label>
+            <input id="resultado-compartilhamentos" type="number" min="0" value="0">
+            <button type="button" class="botao bloco" id="botao-resultado" style="margin-top:14px">Registrar resultado</button>
+            <div class="aviso" id="aviso-resultados" role="alert"></div>
+            <div id="lista-resultados" style="margin-top:12px"></div>
+
+            <h4 style="margin-top:26px">Diagnóstico do programa</h4>
+            <p class="muda" style="font-size:14.5px">Confere sua conexão e
+            o servidor da conta, e monta um resuminho para mandar ao suporte
+            se precisar.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="button" class="botao secundario" id="botao-diagnostico">Rodar diagnóstico</button>
+              <button type="button" class="botao secundario" id="botao-copiar-diagnostico">Copiar diagnóstico</button>
+            </div>
+            <div class="aviso" id="aviso-diagnostico" role="alert"></div>
+            <pre id="resultado-diagnostico" hidden style="white-space:pre-wrap"></pre>
+          </div>
+
           <p class="centro" style="margin-top:20px">
             <button type="button" class="link-botao" id="botao-sair">Sair da conta</button>
           </p>
@@ -145,7 +274,6 @@
   <div class="wrap">
     <div class="logo">ORION <span>CLIPS</span></div>
     <p><a href="index.html">Página inicial</a> ·
-    <a href="transmissoes.html">Transmissões ao vivo</a> ·
     <a href="#" data-whatsapp>Falar no WhatsApp</a></p>
     <p>© <span data-ano>2026</span> ORION CLIPS. Nunca pedimos sua senha por
     WhatsApp ou e-mail: ela só é digitada aqui no site e no programa.</p>
@@ -161,5 +289,6 @@
 <script src="config.js"></script>
 <script src="site.js"></script>
 <script src="conta.js"></script>
+<script src="ferramentas.js"></script>
 </body>
 </html>

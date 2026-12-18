@@ -1,6 +1,8 @@
 // ORION CLIPS — comportamento compartilhado das paginas do site:
-// links de WhatsApp, video de demonstracao, live incorporada,
-// agenda e gravacoes. Tudo vem do config.js (window.ORION_CONFIG).
+// links de WhatsApp e video de demonstracao. A live das aulas,
+// agenda e gravacoes ficam na area do cliente (conta.html) e so
+// sao montadas quando o conta.js confirma plano ativo/teste,
+// via montarAulasAoVivo(). Tudo vem do config.js.
 "use strict";
 
 (function () {
@@ -88,7 +90,7 @@
     montarVideo(caixa, CFG.VIDEO_DEMO_URL, "Demonstração do ORION CLIPS");
   }
 
-  // ---------- live incorporada (transmissoes.html) ----------
+  // ---------- live incorporada (aulas na conta do cliente) ----------
   function canalTwitch() {
     var c = String(CFG.CANAL_TWITCH || "").trim();
     var m = c.match(/twitch\.tv\/([A-Za-z0-9_]+)/i);
@@ -161,7 +163,7 @@
     }
   }
 
-  // ---------- agenda e gravacoes (transmissoes.html) ----------
+  // ---------- agenda e gravacoes (aulas na conta) ----------
   function preencherAgenda() {
     var agenda = CFG.AGENDA_LIVES || {};
     [["ensino", "agenda-ensino"], ["demonstracao", "agenda-demonstracao"]]
@@ -231,13 +233,44 @@
     });
   }
 
-  function iniciar() {
-    ligarWhatsapp();
-    ligarVideoDemo();
+  var aulasMontadas = false;
+  function montarAulasAoVivo() {
+    if (aulasMontadas) return;
+    aulasMontadas = true;
     montarLive();
     preencherAgenda();
     preencherGravacoes();
+  }
+
+  // Revelacao suave ao rolar (leve: IntersectionObserver, uma vez so).
+  function ligarRevelacao() {
+    var alvos = document.querySelectorAll(
+      "section .cartao, section h2, .video-caixa");
+    if (!("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return; // sem efeito: tudo visivel, nada pesa
+    }
+    var observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("visivel");
+          observador.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    Array.prototype.forEach.call(alvos, function (el) {
+      el.classList.add("revelar");
+      observador.observe(el);
+    });
+  }
+
+  function iniciar() {
+    ligarWhatsapp();
+    ligarRevelacao();
+    ligarVideoDemo();
     preencherTextos();
+    // Sem secao de aulas na pagina, nada a montar; com secao
+    // (conta.html), quem chama e o conta.js apos confirmar o plano.
   }
 
   if (typeof document !== "undefined") {
@@ -256,7 +289,8 @@
     canalYoutubeId: canalYoutubeId,
     linkCanalYoutube: linkCanalYoutube,
     whatsappConfigurado: whatsappConfigurado,
-    formatarData: formatarData
+    formatarData: formatarData,
+    montarAulasAoVivo: montarAulasAoVivo
   };
   if (typeof window !== "undefined") window.ORION_SITE = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

@@ -2,8 +2,8 @@
 // ORION CLIPS — configuracao do site de venda
 // ------------------------------------------------------------
 // Este e o UNICO arquivo que o Pedro precisa editar para trocar
-// numero de WhatsApp, video de demonstracao, canais das lives,
-// agenda e gravacoes. Nao precisa mexer nas paginas.
+// numero de WhatsApp, video de demonstracao, canais das aulas
+// ao vivo dos clientes, agenda e gravacoes.
 //
 // ATENCAO: aqui so entra informacao PUBLICA. Nunca cole senha,
 // chave secreta do servidor ou token neste arquivo: ele fica
@@ -36,7 +36,7 @@ window.ORION_CONFIG = {
   // mostra um espaco bonito de "video em breve".
   VIDEO_DEMO_URL: "", // TROCAR pelo link do video de demonstracao
 
-  // ---- Canais das transmissoes ao vivo ----------------------
+  // ---- Canais das aulas ao vivo (area do cliente) ----------
   // TROCAR: preencher os canais oficiais.
   // CANAL_YOUTUBE aceita: link do canal, "@nomedocanal" ou o
   //   ID do canal (comeca com "UC"). Para a live incorporada
@@ -46,7 +46,7 @@ window.ORION_CONFIG = {
   CANAL_TWITCH: "",  // TROCAR pelo canal oficial na Twitch
 
   // Qual plataforma aparece incorporada na pagina de
-  // transmissoes: "youtube" ou "twitch".
+  // aulas ao vivo na conta do cliente: "youtube" ou "twitch".
   LIVE_PLATAFORMA: "youtube",
 
   // Opcional: se quiser incorporar uma live/video especifico do
@@ -55,30 +55,29 @@ window.ORION_CONFIG = {
   LIVE_YOUTUBE_VIDEO_URL: "",
 
   // ---- Agenda das lives -------------------------------------
-  // ensino: live diaria de ensino (tirar duvidas, mostrar uso)
-  // demonstracao: live semanal de demonstracao completa
+  // ensino: aula para iniciantes (comandos basicos, quem recem comprou)
+  // demonstracao: live de duvidas com varios clientes
   // TROCAR os horarios/dias pelos reais quando estiverem
   // definidos. Horario sempre no fuso de Brasilia.
   AGENDA_LIVES: {
     ensino: {
-      titulo: "Live de ensino e dúvidas",
-      descricao: "Todo dia a gente mostra o ORION CLIPS funcionando, " +
-        "ensina a configurar e responde as dúvidas de quem está " +
-        "testando ou já usa o programa.",
+      titulo: "Aula para iniciantes",
+      descricao: "Para quem recém comprou: comandos básicos, " +
+        "primeira configuração e os primeiros cortes, com uma " +
+        "pessoa explicando ao vivo.",
       dias: "Segunda a sexta", // TROCAR se mudar
       horario: "19h (horário de Brasília)" // TROCAR pelo horario real
     },
     demonstracao: {
-      titulo: "Demonstração completa da semana",
-      descricao: "Uma vez por semana, a demonstração inteira: da live " +
-        "sendo monitorada até os cortes prontos, com legenda, capa " +
-        "e publicação nas redes.",
+      titulo: "Live de dúvidas com clientes",
+      descricao: "Encontro ao vivo com vários clientes para tirar " +
+        "dúvidas, mostrar funções do programa e trocar ideias.",
       dias: "Quarta-feira", // TROCAR pelo dia real
       horario: "20h (horário de Brasília)" // TROCAR pelo horario real
     }
   },
 
-  // ---- Gravacoes de lives anteriores ------------------------
+  // ---- Gravacoes das aulas anteriores -----------------------
   // Adicionar uma linha por gravacao, da mais nova para a mais
   // velha. Exemplo:
   //   { titulo: "Como configurar seu primeiro canal",

@@ -175,7 +175,7 @@ input:focus{outline:2px solid var(--ciano)}
 .link-botao{background:none;border:0;color:var(--ciano);cursor:pointer;
   font-size:15px;text-decoration:underline;padding:4px}
 
-/* ---------- transmissoes ---------- */
+/* ---------- aulas ao vivo (area do cliente) ---------- */
 .agenda .quando{color:var(--ciano);font-weight:800;font-size:17px;margin:6px 0}
 .gravacao{display:block;text-decoration:none;color:var(--texto)}
 .gravacao:hover{border-color:var(--ciano)}
@@ -198,4 +198,31 @@ footer .logo{font-size:19px}
   section{padding:42px 0}
   .whatsapp-flutuante span{display:none}
   .whatsapp-flutuante{padding:14px}
+}
+
+/* ---------- efeitos leves (pagina inicial) ---------- */
+/* So transform/opacity (barato para celular fraco), sem biblioteca. */
+body{position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(1px 1px at 12% 22%,rgba(255,255,255,.55),transparent 60%),
+   radial-gradient(1px 1px at 78% 12%,rgba(255,255,255,.4),transparent 60%),
+   radial-gradient(1.5px 1.5px at 34% 68%,rgba(140,200,255,.45),transparent 60%),
+   radial-gradient(1px 1px at 62% 84%,rgba(255,255,255,.35),transparent 60%),
+   radial-gradient(1px 1px at 90% 46%,rgba(140,200,255,.4),transparent 60%),
+   radial-gradient(1px 1px at 5% 88%,rgba(255,255,255,.3),transparent 60%)}
+.cartao{transition:transform .25s ease,border-color .25s ease}
+@media(hover:hover){
+  .cartao:hover{transform:translateY(-4px);border-color:var(--ciano,#38bdf8)}
+  .botao:hover{box-shadow:0 0 18px rgba(56,189,248,.45)}
+}
+.botao{transition:background .2s ease,box-shadow .25s ease,transform .15s ease}
+.botao:active{transform:scale(.98)}
+.revelar{opacity:0;transform:translateY(18px);
+  transition:opacity .6s ease,transform .6s ease}
+.revelar.visivel{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  .revelar{opacity:1;transform:none;transition:none}
+  .cartao,.botao{transition:none}
+  .cartao:hover{transform:none}
 }

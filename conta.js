@@ -368,6 +368,18 @@
 
     trocarPc.hidden = !(conta.ativo || conta.computador);
 
+    // Aulas ao vivo: beneficio de cliente — so com plano ativo/teste.
+    var aulas = $("aulas-ao-vivo");
+    var ferramentas = $("ferramentas-cliente");
+    if (ferramentas) ferramentas.hidden = !conta.ativo;
+    if (aulas) {
+      aulas.hidden = !conta.ativo;
+      if (conta.ativo && window.ORION_SITE &&
+          window.ORION_SITE.montarAulasAoVivo) {
+        window.ORION_SITE.montarAulasAoVivo();
+      }
+    }
+
     if (conta.mensagem) {
       texto.textContent = conta.mensagem;
     } else if (conta.ativo && conta.ehTeste) {
@@ -695,6 +707,17 @@
     $("botao-assinar").addEventListener("click", assinar);
     $("botao-trocar-pc").addEventListener("click", trocarComputador);
     $("botao-sair").addEventListener("click", sair);
+    var abaVivo = $("aba-aulas-vivo"), abaGrav = $("aba-aulas-gravadas");
+    if (abaVivo && abaGrav) {
+      var trocarAbaAulas = function (gravadas) {
+        abaVivo.setAttribute("aria-selected", String(!gravadas));
+        abaGrav.setAttribute("aria-selected", String(gravadas));
+        $("painel-aulas-vivo").hidden = gravadas;
+        $("painel-aulas-gravadas").hidden = !gravadas;
+      };
+      abaVivo.addEventListener("click", function () { trocarAbaAulas(false); });
+      abaGrav.addEventListener("click", function () { trocarAbaAulas(true); });
+    }
     $("botao-atualizar").addEventListener("click", async function () {
       aviso("aviso-conta", "Conferindo sua conta…", "info");
       try { await carregarConta("Situação atualizada."); }
