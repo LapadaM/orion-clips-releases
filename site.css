@@ -137,10 +137,10 @@ ol.passos b{color:var(--texto)}
 /* ---------- formularios / conta ---------- */
 .conta-caixa{max-width:480px;margin:0 auto}
 label{display:block;font-size:14px;color:var(--muda);margin:16px 0 6px}
-input[type="text"],input[type="email"],input[type="password"]{
+input[type="text"],input[type="email"],input[type="password"],input[type="number"],select{
   width:100%;padding:12px;border-radius:9px;border:1px solid var(--borda);
   background:var(--input);color:var(--texto);font-size:15.5px}
-input:focus{outline:2px solid var(--ciano)}
+input:focus,select:focus{outline:2px solid var(--ciano)}
 .abas{display:flex;gap:8px;margin-bottom:6px}
 .abas button{flex:1;padding:11px;border-radius:9px;border:1px solid var(--borda);
   background:transparent;color:var(--muda);font-weight:700;cursor:pointer;font-size:15px}
@@ -225,4 +225,25 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   .revelar{opacity:1;transform:none;transition:none}
   .cartao,.botao{transition:none}
   .cartao:hover{transform:none}
+}
+
+/* ---------- painel do cliente logado (dashboard largo) ---------- */
+/* Visitante ve a coluna estreita do cadastro; logado, a conta vira
+   dashboard: resumo + aulas lado a lado e ferramentas em grade. */
+body.painel-logado .conta-caixa{max-width:1140px}
+body.painel-logado #subtitulo-cadastro{display:none}
+.painel-grade{display:grid;grid-template-columns:minmax(320px,400px) 1fr;
+  gap:18px;align-items:start}
+.painel-aulas .video-caixa{margin-top:14px;max-width:none}
+.painel-ferramentas{margin-top:18px}
+#aulas-ao-vivo hr,#ferramentas-cliente hr{display:none}
+.ferramentas-grade{display:grid;grid-template-columns:1fr 1fr;gap:18px;
+  margin-top:16px;align-items:start}
+.ferramenta{background:var(--card2);border:1px solid var(--borda);
+  border-radius:12px;padding:20px}
+.ferramenta h4{margin:0 0 6px;font-size:17px}
+.ferramenta pre{background:var(--input);border:1px solid var(--borda);
+  border-radius:10px;padding:14px;font-size:14px;overflow-x:auto}
+@media(max-width:920px){
+  .painel-grade,.ferramentas-grade{grid-template-columns:1fr}
 }

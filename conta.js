@@ -234,6 +234,21 @@
     };
   }
 
+  // O banco guarda o plano sem acento ("padrao"); na tela vai bonito.
+  function nomePlanoExibicao(planoBruto) {
+    var nomes = {
+      "padrao": "Padrão",
+      "fundador": "Plano Fundador",
+      "plano fundador": "Plano Fundador",
+      "teste": "Teste grátis",
+      "mensal": "Mensal",
+      "anual": "Anual"
+    };
+    var chave = String(planoBruto || "").trim().toLowerCase();
+    if (nomes[chave]) return nomes[chave];
+    return chave ? chave.charAt(0).toUpperCase() + chave.slice(1) : "";
+  }
+
   function formatarValidade(valor) {
     if (!valor) return "";
     var data = new Date(valor);
@@ -256,6 +271,12 @@
       var el = $(t);
       if (el) el.hidden = t !== id;
     });
+    var logado = id === "tela-conta";
+    document.body.classList.toggle("painel-logado", logado);
+    var subtitulo = $("subtitulo-cadastro");
+    if (subtitulo) subtitulo.hidden = logado;
+    var titulo = $("titulo-conta");
+    if (titulo) titulo.textContent = logado ? "Painel do cliente" : "Minha conta";
   }
   function aviso(id, texto, tipo) {
     var el = $(id);
@@ -286,6 +307,7 @@
   }
 
   function desenharConta(usuario, conta) {
+    aviso("aviso-conta", "");
     var nome = nomeDaPessoa(usuario, conta);
     var email = (usuario && usuario.email) || conta.email || "";
     $("saudacao").textContent = nome
@@ -303,9 +325,8 @@
     estado.hidden = false;
     $("plano-nome").textContent = conta.ehTeste
       ? "Teste grátis (" + (CFG.TESTE_DIAS || 3) + " dias)"
-      : (conta.planoBruto
-          ? conta.planoBruto.charAt(0).toUpperCase() + conta.planoBruto.slice(1)
-          : (CFG.PLANO_NOME || "Plano Fundador"));
+      : (nomePlanoExibicao(conta.planoBruto) ||
+          (CFG.PLANO_NOME || "Plano Fundador"));
 
     var situacao = $("plano-situacao");
     if (conta.ativo && conta.ehTeste) {
@@ -614,12 +635,17 @@
         location.href = url;
         return;
       }
-      aviso("aviso-conta",
-        (typeof dados.mensagem === "string" && dados.mensagem) ||
+      var mensagem = (typeof dados.mensagem === "string" && dados.mensagem) || "";
+      if (/não configurado|nao configurado/i.test(mensagem)) {
+        mensagem = "O pagamento online está sendo preparado e ainda não " +
+          "abriu por aqui. Seu plano atual continua valendo normalmente; " +
+          "se precisar renovar agora, chama a gente no WhatsApp.";
+      }
+      aviso("aviso-conta", mensagem ||
         "Não consegui abrir o pagamento agora. Tente de novo em instantes " +
-        "ou chama a gente no WhatsApp que a gente resolve com você.");
+        "ou chama a gente no WhatsApp que a gente resolve com você.", "info");
     } catch (e) {
-      aviso("aviso-conta", e.message);
+      aviso("aviso-conta", e.message, "info");
     } finally {
       ocupado = false;
       botao.disabled = false;
@@ -761,6 +787,7 @@
     interpretarConta: interpretarConta,
     formatarValidade: formatarValidade,
     mensagemErroAuth: mensagemErroAuth,
+    nomePlanoExibicao: nomePlanoExibicao,
     sessaoDaResposta: sessaoDaResposta
   };
   if (typeof window !== "undefined") window.ORION_CONTA = api;

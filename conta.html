@@ -25,8 +25,8 @@
   <section>
     <div class="wrap">
       <div class="conta-caixa">
-        <h1 class="centro" style="font-size:34px">Minha conta</h1>
-        <p class="subtitulo centro" style="margin-left:auto;margin-right:auto;font-size:16.5px">
+        <h1 class="centro" id="titulo-conta" style="font-size:34px">Minha conta</h1>
+        <p class="subtitulo centro" id="subtitulo-cadastro" style="margin-left:auto;margin-right:auto;font-size:16.5px">
         Crie sua conta para começar o <b>teste grátis de 3 dias</b> (sem cartão)
         e baixar o programa. Já tem conta? É só entrar.</p>
 
@@ -73,7 +73,9 @@
         </div>
 
         <!-- conta conectada -->
-        <div class="cartao" id="tela-conta" hidden>
+        <div id="tela-conta" hidden>
+         <div class="painel-grade">
+          <div class="cartao painel-resumo">
           <h3 id="saudacao">Sua conta</h3>
           <p class="muda" id="conta-email" style="font-size:14.5px"></p>
 
@@ -128,8 +130,9 @@
           </div>
 
 
+          </div>
           <!-- aulas ao vivo: so com plano ativo ou teste (conta.js libera) -->
-          <div id="aulas-ao-vivo" hidden>
+          <div class="cartao painel-aulas" id="aulas-ao-vivo" hidden>
             <hr style="border:none;border-top:1px solid var(--borda,#2a3a5f);margin:26px 0">
             <h3>🎓 Aulas para clientes</h3>
             <div class="abas" role="tablist" aria-label="Aulas ao vivo ou gravadas">
@@ -183,12 +186,14 @@
           </div>
 
 
+         </div>
           <!-- ferramentas do cliente: so plano ativo/teste -->
-          <div id="ferramentas-cliente" hidden>
+          <div class="cartao painel-ferramentas" id="ferramentas-cliente" hidden>
             <hr style="border:none;border-top:1px solid var(--borda,#2a3a5f);margin:26px 0">
             <h3>🧰 Ferramentas do cliente</h3>
+            <div class="ferramentas-grade">
 
-            <h4>Análise de canal com IA</h4>
+            <div class="ferramenta"><h4>Análise de canal com IA</h4>
             <p class="muda" style="font-size:14.5px">Usa a sua chave
             gratuita do Gemini ou do Groq, guardada só neste navegador e
             enviada só para o provedor. Sem chave, esta ferramenta não
@@ -216,7 +221,8 @@
             <div class="aviso" id="aviso-analise" role="alert"></div>
             <pre id="resultado-analise" hidden style="white-space:pre-wrap"></pre>
 
-            <h4 style="margin-top:26px">Melhor horário para postar</h4>
+            </div>
+            <div class="ferramenta"><h4>Melhor horário para postar</h4>
             <label for="horario-rede">Rede</label>
             <select id="horario-rede"><option value="tiktok">TikTok</option>
             <option value="youtube">YouTube Shorts</option>
@@ -226,7 +232,8 @@
             <button type="button" class="botao bloco" id="botao-horario" style="margin-top:14px">Ver horários sugeridos</button>
             <div id="resultado-horario" hidden style="margin-top:12px"></div>
 
-            <h4 style="margin-top:26px">Resultados dos cortes</h4>
+            </div>
+            <div class="ferramenta"><h4>Resultados dos cortes</h4>
             <label for="resultado-titulo">Título do corte</label>
             <input id="resultado-titulo" type="text">
             <label for="resultado-rede">Rede</label>
@@ -245,7 +252,8 @@
             <div class="aviso" id="aviso-resultados" role="alert"></div>
             <div id="lista-resultados" style="margin-top:12px"></div>
 
-            <h4 style="margin-top:26px">Diagnóstico do programa</h4>
+            </div>
+            <div class="ferramenta"><h4>Diagnóstico do programa</h4>
             <p class="muda" style="font-size:14.5px">Confere sua conexão e
             o servidor da conta, e monta um resuminho para mandar ao suporte
             se precisar.</p>
@@ -255,6 +263,8 @@
             </div>
             <div class="aviso" id="aviso-diagnostico" role="alert"></div>
             <pre id="resultado-diagnostico" hidden style="white-space:pre-wrap"></pre>
+            </div>
+            </div>
           </div>
 
           <p class="centro" style="margin-top:20px">
