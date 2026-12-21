@@ -3,8 +3,8 @@
 // Cadastro/login pelo Supabase Auth (REST), sessao guardada no
 // navegador (localStorage). Depois de entrar, quem manda na
 // situacao da conta e a Edge Function "conta" (acao "status"):
-// ela garante o teste gratis de 3 dias uma unica vez e devolve
-// plano, validade e o link de download da ultima versao.
+// ela devolve plano, validade e o link de download da ultima
+// versao. Conta nova assina o Plano Fundador para liberar.
 // Assinar/renovar chama a Edge Function "pagamento-criar" e
 // redireciona para o checkout que ela devolver.
 //
@@ -240,7 +240,7 @@
       "padrao": "Padrão",
       "fundador": "Plano Fundador",
       "plano fundador": "Plano Fundador",
-      "teste": "Teste grátis",
+      "teste": "Acesso temporário",
       "mensal": "Mensal",
       "anual": "Anual"
     };
@@ -296,7 +296,7 @@
     $("senha").placeholder = cadastrar
       ? "Pelo menos 8 caracteres, com letras e números" : "Sua senha";
     $("botao-enviar").textContent = cadastrar
-      ? "Criar conta e começar o teste grátis" : "Entrar";
+      ? "Criar conta" : "Entrar no painel";
     aviso("aviso-entrar", "");
   }
 
@@ -323,10 +323,9 @@
     var texto = $("texto-estado");
 
     estado.hidden = false;
-    $("plano-nome").textContent = conta.ehTeste
-      ? "Teste grátis (" + (CFG.TESTE_DIAS || 3) + " dias)"
-      : (nomePlanoExibicao(conta.planoBruto) ||
-          (CFG.PLANO_NOME || "Plano Fundador"));
+    $("plano-nome").textContent =
+      nomePlanoExibicao(conta.planoBruto) ||
+      (CFG.PLANO_NOME || "Plano Fundador");
 
     var situacao = $("plano-situacao");
     if (conta.ativo && conta.ehTeste) {
@@ -389,7 +388,7 @@
 
     trocarPc.hidden = !(conta.ativo || conta.computador);
 
-    // Aulas ao vivo: beneficio de cliente — so com plano ativo/teste.
+    // Aulas ao vivo: beneficio de cliente — so com plano ativo.
     var aulas = $("aulas-ao-vivo");
     var ferramentas = $("ferramentas-cliente");
     if (ferramentas) ferramentas.hidden = !conta.ativo;
@@ -404,8 +403,8 @@
     if (conta.mensagem) {
       texto.textContent = conta.mensagem;
     } else if (conta.ativo && conta.ehTeste) {
-      texto.textContent = "Seu teste grátis está valendo. Baixe o programa, " +
-        "entre com este e-mail e senha e aproveite — sem cartão cadastrado.";
+      texto.textContent = "Seu acesso está valendo. Baixe o programa e " +
+        "entre com este e-mail e senha.";
     } else if (conta.ativo) {
       texto.textContent = "Seu plano está ativo. Baixe sempre a última versão " +
         "por aqui e entre no programa com este e-mail e senha.";
@@ -422,10 +421,24 @@
         "Toque em “Atualizar situação da conta” ou chama a gente no WhatsApp.",
         "info");
     }
+    // Status da conta (1.0.39): resumo rapido no painel do cliente.
+    if ($("status-plano")) {
+      $("status-plano").textContent =
+        $("plano-nome").textContent + " · " + situacao.textContent;
+      $("status-validade").textContent = validadeTexto
+        ? validadeTexto + (temDias
+            ? " (" + $("plano-dias").textContent + " restantes)" : "")
+        : "—";
+      $("status-computador").textContent = conta.computador ||
+        "nenhum ainda (entra no programa para ativar)";
+      $("status-versao").textContent = conta.versao
+        ? "v" + conta.versao + " (a mais recente)"
+        : "—";
+    }
     mostrarTela("tela-conta");
   }
 
-  // Busca a situacao na funcao "conta" (garante o teste na 1a vez).
+  // Busca a situacao na funcao "conta".
   async function carregarConta(mensagemSucesso) {
     var sessao = await sessaoValida();
     if (!sessao) {
@@ -523,8 +536,8 @@
         if (sessaoNova) {
           guardarSessao(sessaoNova);
           $("senha").value = ""; $("senha2").value = "";
-          await carregarConta("Conta criada! Seu teste grátis de " +
-            (CFG.TESTE_DIAS || 3) + " dias já está valendo.");
+          await carregarConta("Conta criada! Assine o Plano Fundador " +
+            "para liberar o programa e o download.");
           return;
         }
         // Sem sessao na resposta: ou precisa confirmar o e-mail,
@@ -750,7 +763,7 @@
       catch (e) { aviso("aviso-conta", e.message); }
     });
 
-    // Link "conta.html?criar=1" (ex.: botoes de teste gratis)
+    // Link "conta.html?criar=1" (botoes de assinar)
     // ja abre na aba de cadastro.
     if (new URLSearchParams(location.search).get("criar") === "1") {
       definirModo("cadastrar");

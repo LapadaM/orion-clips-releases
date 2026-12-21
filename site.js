@@ -295,3 +295,81 @@
   if (typeof window !== "undefined") window.ORION_SITE = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();
+
+// "Roda no meu PC?" (1.0.39): confere o que o navegador consegue ver
+// deste computador, antes de comprar. Honesto: nao ve placa de video
+// nem disco livre, e diz isso na tela.
+(function () {
+  var botao = document.getElementById("botao-roda-pc");
+  var caixa = document.getElementById("resultado-roda-pc");
+  if (!botao || !caixa) return;
+  function linha(ok, texto) {
+    var p = document.createElement("p");
+    p.style.margin = "6px 0";
+    p.textContent = (ok === true ? "✅ " : ok === false ? "❌ " : "⚠️ ") + texto;
+    caixa.appendChild(p);
+  }
+  botao.addEventListener("click", async function () {
+    caixa.innerHTML = "";
+    var ua = navigator.userAgent || "";
+    var plataforma = "";
+    var arquitetura = "";
+    try {
+      if (navigator.userAgentData &&
+          navigator.userAgentData.getHighEntropyValues) {
+        var dados = await navigator.userAgentData.getHighEntropyValues(
+          ["platform", "platformVersion", "architecture", "bitness"]);
+        plataforma = dados.platform || "";
+        arquitetura = (dados.architecture || "") + " " + (dados.bitness || "");
+        var versaoWin = parseInt(dados.platformVersion || "0", 10);
+        if (/windows/i.test(plataforma)) {
+          linha(true, "Sistema: Windows " +
+            (versaoWin >= 13 ? "11" : "10") +
+            (arquitetura.trim() ? " (" + arquitetura.trim() + " bits)" : "") +
+            " — é o sistema do ORION.");
+        }
+      }
+    } catch (e) { /* segue pelo userAgent comum */ }
+    var ehWindows = /windows/i.test(plataforma) || /Windows NT/i.test(ua);
+    var ehCelular = /Android|iPhone|iPad/i.test(ua);
+    if (!plataforma) {
+      if (ehWindows) {
+        linha(true, "Sistema: Windows — é o sistema do ORION " +
+          "(precisa ser Windows 10 ou 11, 64 bits).");
+      } else if (ehCelular) {
+        linha(false, "Você está no celular/tablet. O ORION roda no " +
+          "computador Windows — abra esta página no seu PC para conferir.");
+      } else {
+        linha(false, "Sistema: não parece Windows. Hoje o ORION roda " +
+          "só no Windows 10 ou 11 (64 bits).");
+      }
+    }
+    var nucleos = navigator.hardwareConcurrency || 0;
+    if (nucleos) {
+      linha(nucleos >= 4 ? true : null,
+        "Processador: " + nucleos + " núcleos vistos pelo navegador" +
+        (nucleos >= 4 ? " — bom para gravar e cortar."
+          : " — dá para usar, mas os cortes podem demorar mais; " +
+            "a IA leve ajuda nesses casos."));
+    }
+    var memoria = navigator.deviceMemory || 0;
+    if (memoria) {
+      linha(memoria >= 4 ? true : null,
+        "Memória (aproximada pelo navegador): " + memoria + " GB" +
+        (memoria >= 8 ? " — confortável."
+          : memoria >= 4 ? " — funciona, fechando o que não usa."
+          : " — apertada; feche outros programas ao usar."));
+    } else {
+      linha(null, "Memória: o navegador não informa. O ORION se " +
+        "adapta a PC mais fraco com a IA leve.");
+    }
+    linha(null, "Disco livre: confira se tem pelo menos 8 GB livres " +
+      "para gravar as lives (o navegador não vê isso).");
+    var veredito = document.createElement("p");
+    veredito.style.cssText = "font-weight:700;margin-top:12px";
+    veredito.textContent = ehWindows
+      ? "Pelos sinais daqui, o ORION roda neste PC. 🎉"
+      : "Neste aparelho o ORION não roda — ele é para computador Windows.";
+    caixa.appendChild(veredito);
+  });
+})();

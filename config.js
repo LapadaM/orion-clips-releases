@@ -89,7 +89,13 @@ window.ORION_CONFIG = {
   // ---- Plano (texto exibido no site) ------------------------
   // O preco cobrado de verdade fica no servidor de pagamento;
   // estes valores sao so o texto mostrado nas paginas.
+  // ---- Assistencia: horario fixo diario de atualizacao -----
+  // Relatos ate o corte entram na atualizacao do mesmo dia;
+  // depois, na do dia seguinte. Espelhos: suporte.py (programa)
+  // e supabase/functions/_shared/suporte.ts (servidor).
+  HORARIO_ATUALIZACAO_DIARIA: "18:00",
+  HORARIO_CORTE_RELATOS: "15:00",
+
   PLANO_PRECO_TEXTO: "R$ 49,50",
-  PLANO_NOME: "Plano Fundador",
-  TESTE_DIAS: 3
+  PLANO_NOME: "Plano Fundador"
 };
