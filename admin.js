@@ -12,7 +12,8 @@
   var CFG = (typeof window !== "undefined" && window.ORION_CONFIG) || {};
   var SUPABASE_URL = String(CFG.SUPABASE_URL || "").replace(/\/+$/, "");
   var SUPABASE_CHAVE = String(CFG.SUPABASE_CHAVE || "");
-  var CHAVE = "orion_admin_sessao";
+  var CHAVE = "orion_admin_sessao"; // legado
+  var CHAVE_SITE = "orion_site_sessao"; // login unico do painel
   var atual = null;
   var relogio = null;
   var dadosResumo = { chamados: null, clientes: null, equipe: null };
@@ -24,7 +25,8 @@
 
   function sessao() {
     try {
-      var s = JSON.parse(sessionStorage.getItem(CHAVE) || "null");
+      var s = JSON.parse(sessionStorage.getItem(CHAVE) || "null") ||
+        JSON.parse(localStorage.getItem(CHAVE_SITE) || "null");
       return (s && s.access_token) ? s : null;
     } catch (e) { return null; }
   }
@@ -372,14 +374,16 @@
   }
 
   function mostrarPainel() {
-    $("admin-login").hidden = true;
-    $("admin-painel").hidden = false;
+    if ($("admin-login")) $("admin-login").hidden = true;
+    if ($("admin-painel")) $("admin-painel").hidden = false;
+    var secao = $("administracao-painel");
+    if (secao) secao.hidden = false;
     listarChamados();
     listarClientes();
     listarEquipe();
   }
 
-  $("admin-formulario").addEventListener("submit", async function (e) {
+  if ($("admin-formulario")) $("admin-formulario").addEventListener("submit", async function (e) {
     e.preventDefault();
     var email = $("admin-email").value.trim();
     var senha = $("admin-senha").value;
@@ -465,8 +469,8 @@
   $("admin-sair").onclick = function () {
     apagarSessao();
     if (relogio) clearInterval(relogio);
-    $("admin-painel").hidden = true;
-    $("admin-login").hidden = false;
+    if ($("admin-painel")) $("admin-painel").hidden = true;
+    if ($("admin-login")) $("admin-login").hidden = false;
   };
 
   if (sessao()) {

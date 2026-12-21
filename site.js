@@ -5,6 +5,38 @@
 // via montarAulasAoVivo(). Tudo vem do config.js.
 "use strict";
 
+// Indicacao de parceiro (1.0.41): ?ref=CODIGO fica guardado por 30
+// dias (ultima indicacao valida) e conta um clique no servidor.
+(function () {
+  try {
+    var ref = new URLSearchParams(location.search).get("ref");
+    if (ref) {
+      var codigo = ref.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "")
+        .slice(0, 32);
+      if (codigo) {
+        localStorage.setItem("orion_ref", codigo);
+        localStorage.setItem("orion_ref_em", String(Date.now()));
+        var cfg = window.ORION_CONFIG || {};
+        if (cfg.SUPABASE_URL) {
+          fetch(String(cfg.SUPABASE_URL).replace(/\/+$/, "") +
+            "/functions/v1/parceiros", {
+              method: "POST",
+              headers: { "apikey": cfg.SUPABASE_CHAVE || "",
+                "Content-Type": "application/json" },
+              body: JSON.stringify({ acao: "clique", codigo: codigo })
+            }).catch(function () {});
+        }
+      }
+    }
+    var guardadoEm = Number(localStorage.getItem("orion_ref_em") || 0);
+    if (guardadoEm && Date.now() - guardadoEm > 30 * 86400 * 1000) {
+      localStorage.removeItem("orion_ref");
+      localStorage.removeItem("orion_ref_em");
+    }
+  } catch (e) { /* indicacao nunca trava a pagina */ }
+})();
+
+
 (function () {
   var CFG = (typeof window !== "undefined" && window.ORION_CONFIG) || {};
 

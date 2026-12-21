@@ -447,7 +447,7 @@
         "Sua sessão venceu. Entre de novo para continuar.", "info");
       return;
     }
-    var dados = await chamarFuncao("conta", { acao: "status" },
+    var dados = await chamarFuncao("conta", { acao: "status", codigo_indicacao: (function(){try{return localStorage.getItem("orion_ref")||"";}catch(e){return "";}})() },
       sessao.access_token);
     if (dados._status === 401) {
       // Token recusado: tenta renovar uma vez antes de desistir.
@@ -460,7 +460,7 @@
       }
       if (renovada) {
         guardarSessao(renovada);
-        dados = await chamarFuncao("conta", { acao: "status" },
+        dados = await chamarFuncao("conta", { acao: "status", codigo_indicacao: (function(){try{return localStorage.getItem("orion_ref")||"";}catch(e){return "";}})() },
           renovada.access_token);
         sessao = renovada;
       }
@@ -637,7 +637,7 @@
         aviso("aviso-entrar", "Sua sessão venceu. Entre de novo para assinar.", "info");
         return;
       }
-      var dados = await chamarFuncao("pagamento-criar", {}, sessao.access_token);
+      var dados = await chamarFuncao("pagamento-criar", { cupom: (document.getElementById("cupom-assinatura")||{}).value || "" }, sessao.access_token);
       var url = primeiro(dados, ["checkout_url", "url_checkout", "url",
         "link", "init_point", "checkout"]);
       if (url && typeof url === "object") url = url.url || url.href;
