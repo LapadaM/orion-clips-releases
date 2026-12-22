@@ -255,7 +255,10 @@
             "Confira se entrou com o e-mail certo e recarregue a página.";
           avisoEl.className = "aviso info";
         }
-        caixa.innerHTML = "";
+        caixa.innerHTML = "<p class='muda'>" +
+          esc((d && d.mensagem) ||
+            "Não consegui carregar esta parte agora. " +
+            "Recarregue a página para tentar de novo.") + "</p>";
       } else {
         secao.hidden = true;
       }
@@ -360,22 +363,37 @@
           });
         });
     }
+    // Toda acao mostra o resultado: antes aprovar/suspender
+    // ignoravam a resposta e redesenhavam igual, parecendo
+    // botao morto quando o servidor recusava (22/12/2026).
+    async function acaoAdmin(corpo, sucesso) {
+      aviso("admin-parceiros-aviso", "Um instante…");
+      var r = await chamar(corpo);
+      if (!r || r.ok === false) {
+        aviso("admin-parceiros-aviso",
+          (r && r.mensagem) || "Não consegui agora. Tente de novo.");
+        return false;
+      }
+      await desenharAdmin();
+      aviso("admin-parceiros-aviso", sucesso);
+      return true;
+    }
     ligar("data-aprovar", async function (id) {
-      await chamar({ acao: "admin-parceiro", id: id, status: "ativo" });
-      desenharAdmin();
+      await acaoAdmin({ acao: "admin-parceiro", id: id,
+        status: "ativo" }, "Parceiro aprovado e ativo.");
     });
     ligar("data-editar-parceiro", async function (id) {
       var tipo = caixa.querySelector("[data-contrato-tipo='" + id + "']");
       var ct = caixa.querySelector("[data-comissao-tipo='" + id + "']");
       var cv = caixa.querySelector("[data-comissao-valor='" + id + "']");
-      await chamar({ acao: "admin-parceiro", id: id,
+      await acaoAdmin({ acao: "admin-parceiro", id: id,
         tipo: tipo.value, comissao_tipo: ct.value,
-        comissao_valor: Number(cv.value) });
-      desenharAdmin();
+        comissao_valor: Number(cv.value) },
+        "Contrato/comissão guardados.");
     });
     ligar("data-suspender", async function (id) {
-      await chamar({ acao: "admin-parceiro", id: id, status: "suspenso" });
-      desenharAdmin();
+      await acaoAdmin({ acao: "admin-parceiro", id: id,
+        status: "suspenso" }, "Parceiro suspenso.");
     });
     ligar("data-saque-pago", async function (id) {
       var comprovante = prompt(
@@ -387,9 +405,9 @@
       desenharAdmin();
     });
     ligar("data-saque-recusar", async function (id) {
-      await chamar({ acao: "admin-saque", id: id, status: "recusado",
-        motivo: "Recusado pela administração" });
-      desenharAdmin();
+      await acaoAdmin({ acao: "admin-saque", id: id,
+        status: "recusado",
+        motivo: "Recusado pela administração" }, "Saque recusado.");
     });
     ligar("data-reembolso-aprovar", async function (id) {
       if (!confirm("Aprovar este reembolso? Depois você devolve o " +

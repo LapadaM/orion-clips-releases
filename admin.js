@@ -116,6 +116,22 @@
     caixa.style.display = texto ? "block" : "none";
   }
 
+  // Resposta de outra funcao (ex.: pagamento) numa tela da
+  // Administracao = arquivo trocado ao republicar no Supabase.
+  // Mostrar o passo certo, nunca a mensagem de pagamento em
+  // Clientes/Equipe (print do Pedro, 22/12/2026).
+  function mensagemAdmin(d, funcao) {
+    if (d && (d.codigo === "pagamento_nao_configurado" ||
+        /Pagamento ainda/.test(d.mensagem || ""))) {
+      return "O servidor respondeu como se fosse a função de " +
+        "pagamento. Republicar no Supabase a função " + funcao +
+        " pelo arquivo supabase/copiar-e-colar/" + funcao +
+        ".ts do pacote novo (Verify JWT ligado) e atualizar " +
+        "esta página.";
+    }
+    return (d && d.mensagem) || "Não consegui carregar agora.";
+  }
+
   async function listarChamados() {
     var caixa = $("admin-chamados");
     var d = await suporte({ acao: "listar-todos" });
@@ -238,7 +254,10 @@
       { acao: "listar" }, s.access_token);
     caixa.innerHTML = "";
     if (!d.ok) {
-      aviso("admin-clientes-aviso", d.mensagem);
+      aviso("admin-clientes-aviso", mensagemAdmin(d, "admin-licencas"));
+      caixa.appendChild(el("p", "muda",
+        "Não consegui carregar os clientes agora. " +
+        "Use Atualizar clientes para tentar de novo."));
       return;
     }
     aviso("admin-clientes-aviso", "");
@@ -348,15 +367,23 @@
     var caixa = $("admin-equipe");
     var d = await adminLicencas({ acao: "listar-equipe" });
     if (!d.ok) {
-      // Assistente nao gerencia equipe/clientes: esconde as secoes.
-      $("admin-equipe-cartao").hidden = true;
-      $("admin-clientes-cartao").hidden = true;
-      if ($("admin-cursos-cartao")) $("admin-cursos-cartao").hidden = true;
+      // Erro ao listar NUNCA esconde os cartoes: esconder fazia
+      // Equipe/Clientes/Cursos sumirem e a Administracao abrir
+      // vazia (prints do Pedro, 22/12/2026). Quem e assistente ja
+      // nao ve essas secoes pelo papel (conta.js); aqui so avisa.
+      aviso("admin-equipe-aviso", mensagemAdmin(d, "admin-licencas"));
+      caixa.innerHTML = "";
+      caixa.appendChild(el("p", "muda",
+        "Não consegui carregar a equipe agora. Recarregue a " +
+        "página para tentar de novo."));
       return;
     }
-    $("admin-equipe-cartao").hidden = false;
-    $("admin-clientes-cartao").hidden = false;
-    if ($("admin-cursos-cartao")) $("admin-cursos-cartao").hidden = false;
+    aviso("admin-equipe-aviso", "");
+    ["admin-equipe-cartao", "admin-clientes-cartao",
+     "admin-cursos-cartao"].forEach(function (id) {
+      if ($(id) && window.ORION_PAPEL !== "assistente" &&
+          window.ORION_PAPEL !== "cliente") $(id).hidden = false;
+    });
     dadosResumo.equipe = d.equipe;
     desenharResumo();
     listarIas();
@@ -429,8 +456,8 @@
     var d = await adminLicencas({ acao: "listar-convites-ia" });
     caixa.innerHTML = "";
     if (!d.ok) {
-      caixa.appendChild(el("p", "muda", d.mensagem ||
-        "Não consegui listar as IAs convidadas."));
+      caixa.appendChild(el("p", "muda",
+        mensagemAdmin(d, "admin-licencas")));
       return;
     }
     if (!d.agentes_ia.length) {
@@ -695,7 +722,7 @@
   if ($("curso-cancelar-edicao")) {
     $("curso-cancelar-edicao").onclick = limparFormularioCurso;
   }
-  $("equipe-criar").onclick = async function () {
+  if ($("equipe-criar")) $("equipe-criar").onclick = async function () {
     var nome = $("equipe-nome").value.trim();
     var email = $("equipe-email").value.trim();
     if (!nome || !email) {
@@ -727,7 +754,7 @@
     caixa.innerHTML = "";
     if (!d.ok) {
       caixa.appendChild(el("p", "muda",
-        d.mensagem || "Não consegui listar os convites."));
+        mensagemAdmin(d, "admin-licencas")));
       return;
     }
     if (!d.convites.length) {

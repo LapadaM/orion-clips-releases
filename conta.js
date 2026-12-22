@@ -598,9 +598,21 @@
     function mostrarAdminSecao(id) {
       Array.prototype.forEach.call(
         document.querySelectorAll("[data-admin-secao]"), function (el) {
-          el.classList.toggle("secao-oculta",
-            el.getAttribute("data-admin-secao") !== id);
+          var escolhida = el.getAttribute("data-admin-secao") === id;
+          el.classList.toggle("secao-oculta", !escolhida);
+          // Secao escolhida nunca abre vazia: se um erro anterior
+          // escondeu o cartao e a conta e admin, mostra de novo.
+          if (escolhida && el.hidden &&
+              window.ORION_PAPEL === "admin") el.hidden = false;
         });
+      var alvo = document.querySelector(
+        '[data-admin-secao="' + id + '"]');
+      if (alvo && alvo.hidden) {
+        aviso("admin-sem-acesso",
+          "Esta parte da Administração é só do administrador. " +
+          "Se você é o administrador, confira se entrou com o " +
+          "e-mail certo e recarregue a página.", "info");
+      }
       Array.prototype.forEach.call(
         document.querySelectorAll("[data-admin-ir]"), function (b) {
           if (b.getAttribute("data-admin-ir") === id) {
@@ -771,10 +783,11 @@
   }
 
   function entrarComGoogle() {
-    // Volta para esta mesma pagina; o retorno vem no # da URL e
-    // e tratado em tratarRetornoGoogle(). O endereco desta pagina
-    // precisa estar liberado no Supabase (Authentication > URL
-    // Configuration > Redirect URLs).
+    // Volta para esta mesma pagina; o retorno PKCE vem como
+    // ?code=... na URL (sem #) e e tratado em
+    // tratarRetornoGoogle(). O endereco desta pagina precisa estar
+    // liberado no Supabase (Authentication > URL Configuration >
+    // Redirect URLs), com e sem www.
     var destino;
     try { destino = new URL("conta", location.href).href; }
     catch (e) { destino = location.href.split("#")[0]; }
@@ -797,25 +810,49 @@
       });
   }
 
-  // Retorno do Google: #access_token=...&refresh_token=...
-  // (ou #error=... se a pessoa cancelou / algo falhou).
+  // Retorno do Google (PKCE): ?code=... na query, SEM hash.
+  // Se a pessoa cancelou / algo falhou, o erro pode vir na query
+  // (?error=... / ?error_code=...) ou no hash (#error=...).
+  // Token solto no endereco nao e mais aceito (login forcado): so o
+  // codigo PKCE, trocado com o verifier deste navegador, entra.
+  function limparRetornoGoogle(busca) {
+    ["code", "error", "error_code", "error_description"].forEach(
+      function (chave) { busca.delete(chave); });
+    var resto = busca.toString();
+    history.replaceState(null, "",
+      location.pathname + (resto ? "?" + resto : ""));
+  }
+  function falharRetornoGoogle() {
+    mostrarTela("tela-entrar");
+    aviso("aviso-entrar",
+      "O login com o Google não foi concluído. Tente de novo pelo " +
+      "botão do Google ou entre com e-mail e senha.");
+  }
   function tratarRetornoGoogle() {
-    if (!location.hash || location.hash.length < 2) return false;
-    var params = new URLSearchParams(location.hash.slice(1));
-    if (params.get("error") || params.get("error_code")) {
-      history.replaceState(null, "", location.pathname + location.search);
-      mostrarTela("tela-entrar");
-      aviso("aviso-entrar",
-        "O login com o Google não foi concluído. Tente de novo ou entre " +
-        "com e-mail e senha.");
+    var busca = new URLSearchParams(location.search || "");
+    var hash = new URLSearchParams(
+      (location.hash || "").replace(/^#/, ""));
+    if (busca.get("error") || busca.get("error_code") ||
+        hash.get("error") || hash.get("error_code")) {
+      limparRetornoGoogle(busca);
+      falharRetornoGoogle();
       return true;
     }
-    var codigo = new URLSearchParams(location.search).get("code");
+    var codigo = busca.get("code");
     if (codigo) {
-      var verifier = sessionStorage.getItem("orion_pkce_verifier");
-      history.replaceState(null, "", location.pathname);
-      if (!verifier) return false;
-      sessionStorage.removeItem("orion_pkce_verifier");
+      var verifier = null;
+      try { verifier = sessionStorage.getItem("orion_pkce_verifier"); }
+      catch (e) { verifier = null; }
+      limparRetornoGoogle(busca);
+      if (!verifier) {
+        // Voltou num navegador/aba sem o verifier (ex.: abriu o
+        // retorno em outro lugar): avisa em vez de cair no inicio.
+        falharRetornoGoogle();
+        return true;
+      }
+      try { sessionStorage.removeItem("orion_pkce_verifier"); }
+      catch (e) {}
+      mostrarTela("tela-carregando");
       fetch(SUPABASE_URL + "/auth/v1/token?grant_type=pkce", {
         method: "POST",
         headers: { "Content-Type": "application/json",
@@ -825,26 +862,21 @@
       }).then(function (r) { return r.json(); })
         .then(function (dados) {
           var sessao = sessaoDaResposta(dados);
-          if (sessao) { guardarSessao(sessao); iniciar(); }
-        }).catch(function () {});
+          if (!sessao) { falharRetornoGoogle(); return; }
+          guardarSessao(sessao);
+          return carregarConta().catch(function (e) {
+            mostrarTela("tela-conta");
+            aviso("aviso-conta", e.message);
+          });
+        }).catch(function () { falharRetornoGoogle(); });
       return true;
     }
-    var token = params.get("access_token");
-    // Token solto no endereco nao e mais aceito (login forcado).
-    if (token) {
-      history.replaceState(null, "", location.pathname + location.search);
+    if (hash.get("access_token")) {
+      // Token solto no endereco nao e mais aceito (login forcado).
+      limparRetornoGoogle(busca);
       return false;
     }
-    if (!token) return false;
-    var sessao = sessaoDaResposta({
-      access_token: token,
-      refresh_token: params.get("refresh_token") || "",
-      expires_in: params.get("expires_in") || 3600
-    });
-    if (sessao) guardarSessao(sessao);
-    // Tira os tokens da barra de endereco.
-    history.replaceState(null, "", location.pathname + location.search);
-    return !!sessao;
+    return false;
   }
 
   async function assinar() {
@@ -1037,7 +1069,8 @@
     formatarValidade: formatarValidade,
     mensagemErroAuth: mensagemErroAuth,
     nomePlanoExibicao: nomePlanoExibicao,
-    sessaoDaResposta: sessaoDaResposta
+    sessaoDaResposta: sessaoDaResposta,
+    tratarRetornoGoogle: tratarRetornoGoogle
   };
   if (typeof window !== "undefined") window.ORION_CONTA = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
