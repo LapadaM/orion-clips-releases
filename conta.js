@@ -591,7 +591,50 @@
       } else b.removeAttribute("aria-current");
     });
   }
+  // Menu escondido no celular (imagem aprovada pelo Pedro): o
+  // botao Menu abre a lateral deslizando por cima, com o fundo
+  // escurecido atras; fecha no X, tocando fora, no Esc ou ao
+  // escolher um item. No PC nada disso aparece e a lateral fica
+  // fixa. Administracao continua so para quem tem acesso: quem
+  // nao e da equipe nem ve o titulo nem os itens (hidden).
+  function fecharMenuCelular() {
+    document.body.classList.remove("menu-celular-aberto");
+    if ($("menu-celular-fundo")) $("menu-celular-fundo").hidden = true;
+    var abrir = $("menu-celular-abrir");
+    if (abrir) abrir.setAttribute("aria-expanded", "false");
+  }
+  function abrirMenuCelular() {
+    document.body.classList.add("menu-celular-aberto");
+    if ($("menu-celular-fundo")) $("menu-celular-fundo").hidden = false;
+    var abrir = $("menu-celular-abrir");
+    if (abrir) abrir.setAttribute("aria-expanded", "true");
+    var fechar = $("menu-celular-fechar");
+    if (fechar) fechar.focus();
+  }
+  function rotularSecaoCelular(texto) {
+    if ($("menu-celular-secao") && texto) {
+      $("menu-celular-secao").textContent = texto.trim();
+    }
+  }
+  function ligarMenuCelular() {
+    if ($("menu-celular-abrir")) {
+      $("menu-celular-abrir").addEventListener("click", abrirMenuCelular);
+    }
+    if ($("menu-celular-fechar")) {
+      $("menu-celular-fechar").addEventListener("click", fecharMenuCelular);
+    }
+    if ($("menu-celular-fundo")) {
+      $("menu-celular-fundo").addEventListener("click", fecharMenuCelular);
+    }
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") fecharMenuCelular();
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 860) fecharMenuCelular();
+    });
+  }
   function ligarMenuPainel() {
+    ligarMenuCelular();
     // Administracao separada como projetado: um assunto por vez
     // (fila, clientes, equipe, parceiros, cursos, resumo), nada
     // misturado numa pagina comprida.
@@ -625,6 +668,8 @@
         b.addEventListener("click", function () {
           irParaSecao("administracao");
           mostrarAdminSecao(b.getAttribute("data-admin-ir"));
+          rotularSecaoCelular(b.textContent);
+          fecharMenuCelular();
         });
       });
     mostrarAdminSecao("admin-resumo-cartao");
@@ -632,6 +677,11 @@
       document.querySelectorAll("[data-ir-secao]"), function (b) {
         b.addEventListener("click", function () {
           irParaSecao(b.getAttribute("data-ir-secao"));
+          // O botao da propaganda ("Ver meu link") leva ao Parceiro.
+          rotularSecaoCelular(
+            b.getAttribute("data-ir-secao") === "parceiro"
+              ? "Parceiro" : b.textContent);
+          fecharMenuCelular();
         });
       });
   }

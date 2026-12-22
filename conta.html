@@ -122,7 +122,20 @@
 
         <!-- conta conectada -->
         <div id="tela-conta" hidden>
-         <aside class="painel-lateral" aria-label="Menu do painel">
+         <!-- Celular (Pedro, 22/12): menu escondido; o botao abre a
+              lateral deslizando por cima. No PC esta barra nao aparece
+              e a lateral fica fixa, como sempre. -->
+         <div class="painel-barra-celular">
+           <button type="button" id="menu-celular-abrir"
+             aria-expanded="false" aria-controls="painel-lateral"><span
+             aria-hidden="true">&#9776;</span> Menu</button>
+           <span id="menu-celular-secao">Visão geral</span>
+         </div>
+         <div id="menu-celular-fundo" hidden></div>
+         <aside class="painel-lateral" id="painel-lateral"
+           aria-label="Menu do painel">
+           <button type="button" id="menu-celular-fechar"
+             aria-label="Fechar menu">&times;</button>
            <img class="painel-logo" src="logo.png" alt="ORION CLIPS">
            <div class="painel-identidade">
              <span class="painel-avatar" id="painel-inicial" aria-hidden="true">O</span>
@@ -588,8 +601,8 @@
 <footer>
   <div class="wrap">
     <div class="logo"><img src="logo.png" alt="ORION CLIPS"></div>
-    <p><a href="./">Página inicial</a> ·
-    <span data-whatsapp-wrap>· <a href="#" data-whatsapp>Falar no WhatsApp</a></span></p>
+    <p><a href="./">Página inicial</a></p>
+    <p class="redes-sociais"><a class="rede-social" href="https://www.instagram.com/orionclipsbr/" target="_blank" rel="noopener noreferrer" aria-label="Instagram do ORION CLIPS: @orionclipsbr (abre em outra aba)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram @orionclipsbr</span></a><span data-whatsapp-wrap> · <a href="#" data-whatsapp>Falar no WhatsApp</a></span></p>
     <p>© <span data-ano>2026</span> ORION CLIPS. Nunca pedimos sua senha por
     WhatsApp ou e-mail: ela só é digitada aqui no site e no programa.</p>
   </div>
