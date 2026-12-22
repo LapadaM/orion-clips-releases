@@ -6,6 +6,19 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Painel do cliente — ORION CLIPS</title>
 <meta name="description" content="Crie sua conta do ORION CLIPS, assine o Plano Fundador, baixe o programa e gerencie seu plano.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ORION CLIPS">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://orionclips.com.br/conta">
+<meta property="og:title" content="ORION CLIPS — sua live vira cortes prontos para postar">
+<meta property="og:description" content="Crie sua conta, assine o Plano Fundador e baixe o programa. De R$ 149 por R$ 49,50/mês, sem fidelidade.">
+<meta property="og:image" content="https://orionclips.com.br/previa-link.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ORION CLIPS: sua live vira cortes prontos para postar, com celular mostrando o programa">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://orionclips.com.br/previa-link.jpg">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="site.css">
@@ -71,6 +84,40 @@
           <p class="muda" style="font-size:13.5px;margin-top:16px">
           Guarde bem seu e-mail e sua senha: é com eles que você entra no
           programa. Nunca pedimos sua senha por WhatsApp ou e-mail.</p>
+        </div>
+
+
+        <!-- assistencia da IA convidada (1.0.46): entra pelo link,
+             sem e-mail e sem senha; suporte.js mostra so com o
+             token do link no endereco (#assistencia-ia=...) -->
+        <div class="cartao" id="tela-ia" hidden>
+          <h3>Assistência — <span id="ia-nome">IA convidada</span></h3>
+          <p class="muda" style="font-size:14.5px">Você entrou pelo
+          link de convite, sem e-mail e sem senha. Aqui você vê só a
+          fila da Assistência: clique em <b>Iniciei a assistência</b>
+          para assumir uma conversa (seu nome fica marcado e ninguém
+          se mete nela), responda, libere ou resolva. Nunca prometa
+          nada falso, nunca peça senha ou código ao cliente e, em
+          problema grave ou cobrança, chame o Pedro.</p>
+          <div class="aviso" id="ia-aviso" role="alert"></div>
+          <h4>Chamados da fila</h4>
+          <div id="ia-chamados"><p class="muda">Carregando…</p></div>
+          <p><button type="button" class="botao secundario"
+            id="ia-atualizar">Atualizar fila</button></p>
+          <div id="ia-conversa" hidden>
+            <h4 id="ia-conversa-titulo"></h4>
+            <p class="muda" id="ia-conversa-estado" style="font-size:14px"></p>
+            <div id="ia-mensagens" style="display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow-y:auto;padding:4px"></div>
+            <label for="ia-resposta">Responder ao cliente</label>
+            <textarea id="ia-resposta" rows="3" maxlength="4000" placeholder="Escreva aqui…"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button type="button" class="botao" id="ia-assumir">Iniciei a assistência</button>
+              <button type="button" class="botao" id="ia-enviar">Enviar resposta</button>
+              <button type="button" class="botao secundario" id="ia-liberar">Liberar</button>
+              <button type="button" class="botao secundario" id="ia-resolver">Resolver</button>
+            </div>
+            <div class="aviso" id="ia-resposta-aviso" role="alert"></div>
+          </div>
         </div>
 
         <!-- conta conectada -->
@@ -450,6 +497,34 @@
           </select>
           <button type="button" class="botao bloco" id="equipe-criar"
             style="margin-top:14px">Criar acesso da equipe</button>
+
+          <h4 style="margin-top:26px">Convidar uma IA (sem e-mail)</h4>
+          <p class="muda" style="font-size:14.5px">Para o Muse ou
+          outra IA atender a Assistência: escreva só o nome e o
+          cargo e gere o link. Não precisa de e-mail nem de senha —
+          quem tiver o link entra direto na fila da Assistência com
+          esse nome/cargo, e só nela (não vê clientes, equipe nem
+          administração). O link vale como uma senha: aparece uma
+          única vez, copie e entregue só para a IA. Dá para revogar
+          aqui a qualquer hora.</p>
+          <div class="aviso" id="admin-ia-aviso" role="alert"></div>
+          <label for="ia-convite-nome">Nome da IA</label>
+          <input id="ia-convite-nome" type="text" placeholder="Ex.: Muse">
+          <label for="ia-convite-cargo">Cargo</label>
+          <input id="ia-convite-cargo" type="text"
+            placeholder="Ex.: Assistente da noite">
+          <label for="ia-convite-validade">Validade do link (dias)</label>
+          <input id="ia-convite-validade" type="number" value="90" min="1" max="365">
+          <button type="button" class="botao bloco" id="ia-convite-gerar"
+            style="margin-top:14px">Gerar link da IA</button>
+          <div id="ia-convite-gerado" hidden>
+            <label for="ia-link-convite">Link da IA — copie agora, ele não aparece de novo</label>
+            <input id="ia-link-convite" type="text" readonly>
+            <p><button type="button" class="botao secundario"
+              id="ia-copiar-convite">Copiar link</button></p>
+          </div>
+          <h4 style="margin-top:22px">IAs convidadas</h4>
+          <div id="admin-ias"><p class="muda">Carregando…</p></div>
           <h4 style="margin-top:22px">Quem já está na equipe</h4>
           <div id="admin-equipe"><p class="muda">Carregando…</p></div>
         </div>

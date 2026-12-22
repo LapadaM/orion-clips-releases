@@ -410,16 +410,18 @@
       texto.textContent = conta.mensagem;
     } else if (conta.ativo && conta.ehTeste) {
       texto.textContent = "Seu acesso está valendo. Baixe o programa e " +
-        "entre com este e-mail e senha.";
+        "entre com este e-mail e senha ou pelo botão Continuar com o Google.";
     } else if (conta.ativo) {
       texto.textContent = "Seu plano está ativo. Baixe sempre a última versão " +
-        "por aqui e entre no programa com este e-mail e senha.";
+        "por aqui e entre no programa com este e-mail e senha ou pelo botão Continuar com o Google.";
     } else if (conta.vencido) {
       texto.textContent = "Seu acesso venceu. Assine o Plano Fundador para " +
         "voltar a usar o programa e baixar a última versão.";
     } else {
-      texto.textContent = "Assine o Plano Fundador para liberar o programa " +
-        "e o download da última versão.";
+      texto.textContent = "Você já entrou na conta. Sem plano ativo, aqui " +
+        "só dá para assinar: assine o Plano Fundador para liberar o programa " +
+        "e o download da última versão. No programa, entre com a mesma conta " +
+        "pelo botão Continuar com o Google, sem senha nova.";
     }
     if (conta.ativo && !conta.downloadUrl) {
       aviso("aviso-conta",
@@ -962,6 +964,16 @@
   }
 
   async function iniciar() {
+    // Link de IA da Assistencia (#assistencia-ia=...): sem e-mail e
+    // sem senha; quem mostra a fila e o suporte.js, nao o login.
+    if (location.hash.indexOf("#assistencia-ia=") === 0) {
+      ["tela-carregando", "tela-entrar", "tela-conta"].forEach(
+        function (id) { if ($(id)) $(id).hidden = true; });
+      if ($("titulo-conta")) $("titulo-conta").textContent =
+        "Assistência ORION CLIPS";
+      if ($("subtitulo-cadastro")) $("subtitulo-cadastro").hidden = true;
+      return;
+    }
     ligarMenuPainel();
     $("aba-entrar").addEventListener("click", function () { definirModo("entrar"); });
     $("aba-cadastrar").addEventListener("click", function () { definirModo("cadastrar"); });
