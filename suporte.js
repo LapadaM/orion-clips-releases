@@ -146,8 +146,16 @@
           ? "align-self:flex-end;background:var(--primaria,#075BFF);color:#fff"
           : "align-self:flex-start;background:var(--card2,#10244F)");
       bolha.appendChild(el("b", null,
-        minha ? "Você" : (m.autor_nome || "Assistência ORION")));
-      bolha.appendChild(el("div", null, m.texto));
+        m.diagnostico ? "📋 Diagnóstico do programa" : minha ? "Você" : (m.autor_nome || "Assistência ORION")));
+      if (m.diagnostico) {
+        var det = el("details");
+        det.appendChild(el("summary", null,
+          "Ver diagnóstico (apagado sozinho em 7 dias)"));
+        det.appendChild(el("div", null, m.texto));
+        bolha.appendChild(det);
+      } else {
+        bolha.appendChild(el("div", null, m.texto));
+      }
       bolha.appendChild(el("small", "muda", quando(m.criado_em)));
       caixa.appendChild(bolha);
     });

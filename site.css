@@ -172,10 +172,14 @@ p{color:var(--muda)}
 @keyframes hero-pulsar{from{opacity:.65;scale:.96}to{opacity:1;scale:1.05}}
 @keyframes hero-grade-andar{
   from{background-position:0 0,0 0}to{background-position:0 34px,0 0}}
-.celular-demo{position:relative;z-index:2;margin:0;display:grid;justify-items:center;gap:14px;
+/* So a moldura fica meio de lado; logo e legenda embaixo ficam
+   retas e centralizadas (Pedro no celular, 22/12: parecia torto). */
+.celular-demo{position:relative;z-index:2;margin:0 auto;width:100%;
+  display:grid;justify-items:center;gap:14px;text-align:center;
   transform:translate3d(calc(var(--mx)*14px),
-  calc(var(--my)*10px - var(--rolagem)*.05px),0) rotate(5deg)}
+  calc(var(--my)*10px - var(--rolagem)*.05px),0)}
 .celular-moldura{position:relative;width:min(300px,72vw);aspect-ratio:9/19.2;
+  transform:rotate(5deg);
   padding:10px;border:3px solid #2b7fb8;border-radius:44px;background:#02050d;
   box-shadow:0 34px 80px rgba(0,0,0,.55),0 0 42px rgba(47,212,255,.22)}
 .celular-moldura::before,.celular-moldura::after{content:"";position:absolute;
@@ -188,14 +192,17 @@ p{color:var(--muda)}
 .celular-camera::after{content:"";position:absolute;right:12px;top:6px;width:10px;
   height:10px;border-radius:50%;background:#315cff;box-shadow:inset 0 0 3px #9fdfff}
 .celular-video{display:block;width:100%;height:100%;object-fit:cover;border-radius:35px;background:#000}
-.celular-logo{width:230px;max-width:78%;height:auto;filter:drop-shadow(0 8px 22px rgba(47,212,255,.25))}
-.celular-demo figcaption{transform:rotate(-5deg);width:min(420px,88vw);
-  max-width:100%;padding:0 10px;line-height:1.45;overflow-wrap:break-word}
+.celular-logo{display:block;width:230px;max-width:78%;height:auto;
+  margin:6px auto 0;filter:drop-shadow(0 8px 22px rgba(47,212,255,.25))}
+.celular-demo figcaption{width:min(420px,88vw);max-width:100%;
+  margin:0 auto;padding:0 10px;line-height:1.45;text-align:center;
+  overflow-wrap:break-word}
 @media(max-width:960px){.hero-visual{min-height:0;padding:18px 0 28px}
   .celular-demo{max-width:100%}
   .celular-demo figcaption{margin-top:4px;padding-bottom:10px}}
 @media(max-width:560px){.celular-moldura{width:min(262px,76vw)}
   .hero{padding-bottom:72px}
+  .celular-logo{width:200px;max-width:70%}
   .celular-demo figcaption{width:min(340px,86vw);font-size:13.5px}}
 .video-caixa{max-width:860px;margin:24px auto 0;aspect-ratio:16/9;
   background:var(--card);border-radius:16px;overflow:hidden;position:relative}
@@ -267,10 +274,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac)}
   font-size:13.5px;margin:20px 0 4px}
 .ou::before,.ou::after{content:"";flex:1;border-top:1px solid var(--borda)}
 .botao-google{display:flex;align-items:center;justify-content:center;gap:10px;
-  width:100%;padding:12px;border-radius:10px;border:0;
+  width:100%;padding:12px;border-radius:10px;border:0;text-align:center;
   background:#fff;color:#1f1f1f;font-weight:700;cursor:pointer;font-size:15.5px}
 .botao-google:disabled{opacity:.55;cursor:wait}
-.botao-google .g{font-weight:800;font-size:18px;color:#4285f4}
+/* g-google (nao "g": colidia com a grade .g do site e esticava o
+   botao no celular — Pedro, 22/12). G e texto centralizados juntos. */
+.botao-google .g-google{display:inline-flex;align-items:center;
+  justify-content:center;flex:0 0 auto;font-weight:800;font-size:18px;
+  line-height:1;color:#4285f4}
 .aviso{border-radius:10px;padding:13px 15px;font-size:14.5px;margin:16px 0;
   display:none;line-height:1.55}
 .aviso.erro{display:block;background:#38151c;color:var(--erro)}
@@ -394,7 +405,7 @@ body.painel-logado #titulo-conta{text-align:left}
   .hero::before,.hero::after,.hero-brilho{transform:none}
   .hero-fundo,.hero-fundo::before,.hero-fundo::after,.orbita,
   .hero-grade,.hero-brilho{animation:none}
-  .celular-demo{transform:rotate(5deg)}
+  .celular-demo{transform:none}
 }
 
 /* Cursos gravados (1.0.45): video do YouTube nao listado no painel */
