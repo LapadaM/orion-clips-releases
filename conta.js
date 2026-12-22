@@ -390,14 +390,17 @@
 
     trocarPc.hidden = !(conta.ativo || conta.computador);
 
-    // Aulas ao vivo: beneficio de cliente — so com plano ativo.
+    // Aulas: beneficio de cliente — so com plano ativo (o
+    // administrador tambem ve, para testar o curso que cadastrou).
     var aulas = $("aulas-ao-vivo");
     if (aulas) {
-      aulas.hidden = !conta.ativo;
-      if (conta.ativo && window.ORION_SITE &&
+      var podeAulas = conta.ativo || conta.papel === "admin";
+      aulas.hidden = !podeAulas;
+      if (podeAulas && window.ORION_SITE &&
           window.ORION_SITE.montarAulasAoVivo) {
         window.ORION_SITE.montarAulasAoVivo();
       }
+      if (podeAulas) carregarCursosGravados();
     }
 
     if (conta.mensagem) {
@@ -459,6 +462,59 @@
     aplicarPapel(usuario, conta, nome, email);
     mostrarTela("tela-conta");
     irParaSecao(secaoDoEndereco());
+  }
+
+
+  // Cursos gravados (1.0.45): o servidor so devolve a lista (e o
+  // link do YouTube nao listado) para plano ativo ou administrador.
+  // Titulo e o que o Pedro descreveu no cadastro, sem trocar nada.
+  var cursosCarregados = false;
+  async function carregarCursosGravados() {
+    var caixa = $("cursos-gravados");
+    if (!caixa || cursosCarregados) return;
+    cursosCarregados = true;
+    var vazio = $("gravacoes-vazio");
+    try {
+      var sessao = lerSessao();
+      if (!sessao) throw new Error("sem sessao");
+      var dados = await chamarFuncao("conta", { acao: "cursos" },
+        sessao.access_token);
+      var cursos = (dados && dados.ok && Array.isArray(dados.cursos))
+        ? dados.cursos : [];
+      caixa.innerHTML = "";
+      cursos.forEach(function (curso) {
+        var id = String(curso.youtube_id || "");
+        if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+        var bloco = document.createElement("article");
+        bloco.className = "curso-gravado";
+        var titulo = document.createElement("h4");
+        titulo.textContent = curso.titulo || "Videoaula";
+        bloco.appendChild(titulo);
+        if (curso.descricao) {
+          var desc = document.createElement("p");
+          desc.className = "muda";
+          desc.textContent = curso.descricao;
+          bloco.appendChild(desc);
+        }
+        var video = document.createElement("div");
+        video.className = "video-caixa";
+        var iframe = document.createElement("iframe");
+        iframe.src = "https://www.youtube-nocookie.com/embed/" + id +
+          "?rel=0";
+        iframe.title = titulo.textContent;
+        iframe.allow = "accelerometer; autoplay; encrypted-media; " +
+          "picture-in-picture";
+        iframe.allowFullscreen = true;
+        iframe.loading = "lazy";
+        video.appendChild(iframe);
+        bloco.appendChild(video);
+        caixa.appendChild(bloco);
+      });
+      if (!caixa.children.length && vazio) vazio.hidden = false;
+    } catch (e) {
+      caixa.innerHTML = "";
+      if (vazio) vazio.hidden = false;
+    }
   }
 
   // Selo de papel + Administracao em destaque (1.0.43). Quem manda

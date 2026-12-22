@@ -65,6 +65,12 @@
     }
     return dados;
   }
+  function contaFuncao(corpo) {
+    var s = sessao();
+    if (!s) return Promise.resolve({ ok: false,
+      mensagem: "Entre como administrador primeiro." });
+    return chamar("/functions/v1/conta", corpo, s.access_token);
+  }
   function suporte(corpo) {
     var s = sessao();
     if (!s) return Promise.resolve({ ok: false,
@@ -235,10 +241,12 @@
       // Assistente nao gerencia equipe/clientes: esconde as secoes.
       $("admin-equipe-cartao").hidden = true;
       $("admin-clientes-cartao").hidden = true;
+      if ($("admin-cursos-cartao")) $("admin-cursos-cartao").hidden = true;
       return;
     }
     $("admin-equipe-cartao").hidden = false;
     $("admin-clientes-cartao").hidden = false;
+    if ($("admin-cursos-cartao")) $("admin-cursos-cartao").hidden = false;
     dadosResumo.equipe = d.equipe;
     desenharResumo();
     caixa.innerHTML = "";
@@ -302,6 +310,88 @@
     });
   }
 
+
+
+  // ---- Cursos gravados (1.0.45): cadastro pelo ADM ----
+  // Titulo descrito pelo Pedro + link do YouTube nao listado.
+  // Quem confere papel e plano e o servidor (funcao conta).
+  var cursoEditando = null;
+  async function listarCursos() {
+    var caixa = $("admin-cursos");
+    if (!caixa) return;
+    var d = await contaFuncao({ acao: "admin-cursos" });
+    caixa.innerHTML = "";
+    if (!d.ok) {
+      aviso("admin-cursos-aviso", d.mensagem);
+      caixa.appendChild(el("p", "muda",
+        "Não consegui carregar os cursos agora."));
+      return;
+    }
+    aviso("admin-cursos-aviso", "");
+    if (!d.cursos.length) {
+      caixa.appendChild(el("p", "muda",
+        "Nenhum curso cadastrado ainda. Cadastre o primeiro aqui em " +
+        "cima: título, link do YouTube não listado e Cadastrar."));
+      return;
+    }
+    d.cursos.forEach(function (curso) {
+      var linha = el("div");
+      linha.style.cssText = "border-top:1px solid var(--borda,#2a3a5f);" +
+        "padding:10px 0";
+      linha.appendChild(el("b", null, curso.titulo));
+      linha.appendChild(el("div", "muda",
+        (curso.publicado ? "Publicado" : "Não publicado") +
+        " · " + curso.url));
+      if (curso.descricao) {
+        linha.appendChild(el("div", "muda", curso.descricao));
+      }
+      var botoes = el("div");
+      botoes.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:8px";
+      function botao(rotulo, fn) {
+        var b = el("button", "botao secundario", rotulo);
+        b.type = "button";
+        b.onclick = fn;
+        botoes.appendChild(b);
+      }
+      botao("Editar", function () {
+        cursoEditando = curso.id;
+        $("curso-titulo").value = curso.titulo || "";
+        $("curso-descricao").value = curso.descricao || "";
+        $("curso-url").value = curso.url || "";
+        $("curso-publicado").checked = !!curso.publicado;
+        $("curso-cadastrar").textContent = "Salvar curso";
+        $("curso-cancelar-edicao").hidden = false;
+        $("curso-titulo").focus();
+      });
+      botao(curso.publicado ? "Despublicar" : "Publicar", async function () {
+        var r = await contaFuncao({ acao: "admin-curso-alterar",
+          id: curso.id, titulo: curso.titulo,
+          descricao: curso.descricao || "", url: curso.url,
+          publicado: !curso.publicado });
+        aviso("admin-cursos-aviso", r.mensagem || "", r.ok);
+        if (r.ok) listarCursos();
+      });
+      botao("Remover", async function () {
+        if (!confirm("Remover o curso “" + curso.titulo +
+            "” do painel dos clientes?")) return;
+        var r = await contaFuncao({ acao: "admin-curso-remover",
+          id: curso.id });
+        aviso("admin-cursos-aviso", r.mensagem || "", r.ok);
+        if (r.ok) listarCursos();
+      });
+      linha.appendChild(botoes);
+      caixa.appendChild(linha);
+    });
+  }
+  function limparFormularioCurso() {
+    cursoEditando = null;
+    $("curso-titulo").value = "";
+    $("curso-descricao").value = "";
+    $("curso-url").value = "";
+    $("curso-publicado").checked = true;
+    $("curso-cadastrar").textContent = "Cadastrar curso gravado";
+    $("curso-cancelar-edicao").hidden = true;
+  }
 
   // Resumo do dia (1.0.39): o que importa hoje, de relance.
   function desenharResumo() {
@@ -381,6 +471,7 @@
     listarChamados();
     listarClientes();
     listarEquipe();
+    listarCursos();
   }
 
   if ($("admin-formulario")) $("admin-formulario").addEventListener("submit", async function (e) {
@@ -415,6 +506,35 @@
     mostrarPainel();
   });
 
+  if ($("curso-cadastrar")) $("curso-cadastrar").onclick = async function () {
+    var titulo = $("curso-titulo").value.trim();
+    var url = $("curso-url").value.trim();
+    if (!titulo) {
+      aviso("admin-cursos-aviso",
+        "Escreva o título do curso do jeito que o cliente vai ver.");
+      return;
+    }
+    if (!url) {
+      aviso("admin-cursos-aviso",
+        "Cole o link do vídeo do YouTube (não listado).");
+      return;
+    }
+    this.disabled = true;
+    var corpo = { titulo: titulo,
+      descricao: $("curso-descricao").value.trim(), url: url,
+      publicado: $("curso-publicado").checked };
+    var d = cursoEditando
+      ? await contaFuncao(Object.assign(
+          { acao: "admin-curso-alterar", id: cursoEditando }, corpo))
+      : await contaFuncao(Object.assign(
+          { acao: "admin-curso-criar" }, corpo));
+    aviso("admin-cursos-aviso", d.mensagem || "", d.ok);
+    if (d.ok) { limparFormularioCurso(); listarCursos(); }
+    this.disabled = false;
+  };
+  if ($("curso-cancelar-edicao")) {
+    $("curso-cancelar-edicao").onclick = limparFormularioCurso;
+  }
   $("equipe-criar").onclick = async function () {
     var nome = $("equipe-nome").value.trim();
     var email = $("equipe-email").value.trim();

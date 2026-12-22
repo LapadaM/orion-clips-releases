@@ -216,8 +216,9 @@
             <div id="painel-aulas-gravadas" hidden>
               <p class="muda" style="font-size:15px">Assista quando quiser:
               as aulas gravadas ficam aqui, da mais nova para a mais antiga.</p>
+              <div id="cursos-gravados"><p class="muda">Carregando os cursos…</p></div>
               <div class="grade" id="gravacoes" hidden></div>
-              <p class="muda" id="gravacoes-vazio" style="font-size:14.5px">
+              <p class="muda" id="gravacoes-vazio" style="font-size:14.5px" hidden>
               As primeiras videoaulas estão chegando: assim que as aulas
               começarem, elas ficam aqui para você assistir quando quiser.</p>
             </div>
@@ -302,6 +303,7 @@
               <button type="button" data-so-admin data-admin-ir="admin-clientes-cartao">Clientes e acessos</button>
               <button type="button" data-so-admin data-admin-ir="admin-equipe-cartao">Equipe e permissões</button>
               <button type="button" data-so-admin data-admin-ir="admin-parceiros-conteudo">Parceiros, saques e reembolsos</button>
+              <button type="button" data-so-admin data-admin-ir="admin-cursos-cartao">Cursos gravados</button>
               <button type="button" data-admin-ir="admin-resumo-cartao">Resumo do dia</button>
             </div>
             <p class="muda" style="font-size:14px">Suportes chegam na fila da
@@ -374,6 +376,38 @@
         </div>
 
 
+
+
+        <div class="cartao" id="admin-cursos-cartao">
+          <h3>Cursos gravados</h3>
+          <p class="muda" style="font-size:14.5px">Cadastre aqui a
+          videoaula gravada: escreva o <b>título do jeito que o cliente
+          vai ver</b> e cole o link do vídeo no YouTube como
+          <b>não listado</b> (unlisted) — sem hospedagem paga. Privado
+          não toca para o cliente; público aparece na busca do YouTube.
+          Só cliente com plano ativo vê o curso, em
+          <b>Aulas &gt; Videoaulas gravadas</b>.</p>
+          <div class="aviso" id="admin-cursos-aviso" role="alert"></div>
+          <label for="curso-titulo">Título do curso (como o cliente vê)</label>
+          <input id="curso-titulo" type="text" maxlength="120"
+            placeholder="Ex.: Primeiros cortes: configurando seu canal">
+          <label for="curso-descricao">Descrição (opcional)</label>
+          <textarea id="curso-descricao" rows="2" maxlength="500"
+            placeholder="O que a pessoa aprende nesta aula"></textarea>
+          <label for="curso-url">Link do vídeo no YouTube (não listado)</label>
+          <input id="curso-url" type="url"
+            placeholder="https://www.youtube.com/watch?v=XXXXXXXXXXX">
+          <label style="display:block;margin:12px 0">
+            <input type="checkbox" id="curso-publicado" checked>
+            Publicado para clientes com plano ativo</label>
+          <button type="button" class="botao bloco" id="curso-cadastrar">
+            Cadastrar curso gravado</button>
+          <button type="button" class="botao secundario bloco"
+            id="curso-cancelar-edicao" hidden style="margin-top:8px">
+            Cancelar edição</button>
+          <h4 style="margin-top:22px">Cursos cadastrados</h4>
+          <div id="admin-cursos"><p class="muda">Carregando…</p></div>
+        </div>
 
         <div class="cartao" id="admin-regras">
           <h3>Regras do atendimento — nunca prometer nada falso</h3>

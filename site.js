@@ -296,8 +296,50 @@
     });
   }
 
+  // Fundo em movimento (1.0.45): parallax leve ao rolar e ao mover
+  // o mouse, so com variaveis CSS + requestAnimationFrame. Sem
+  // biblioteca. Quem pede reduzir movimento fica com tudo parado
+  // e o video do celular nao toca sozinho (fica a capa).
+  function ligarParallax() {
+    var hero = document.querySelector(".hero");
+    if (!hero) return;
+    var video = hero.querySelector(".celular-video");
+    var reduzir = window.matchMedia(
+      "(prefers-reduced-motion: reduce)").matches;
+    if (reduzir) {
+      if (video) { video.removeAttribute("autoplay"); video.pause(); }
+      return;
+    }
+    var mx = 0, my = 0, rolagem = 0, agendado = false;
+    function aplicar() {
+      agendado = false;
+      hero.style.setProperty("--mx", mx.toFixed(3));
+      hero.style.setProperty("--my", my.toFixed(3));
+      hero.style.setProperty("--rolagem", String(Math.round(rolagem)));
+    }
+    function agendar() {
+      if (!agendado) { agendado = true; requestAnimationFrame(aplicar); }
+    }
+    hero.addEventListener("pointermove", function (e) {
+      var r = hero.getBoundingClientRect();
+      mx = ((e.clientX - r.left) / Math.max(r.width, 1) - .5) * 2;
+      my = ((e.clientY - r.top) / Math.max(r.height, 1) - .5) * 2;
+      agendar();
+    }, { passive: true });
+    hero.addEventListener("pointerleave", function () {
+      mx = 0; my = 0; agendar();
+    }, { passive: true });
+    window.addEventListener("scroll", function () {
+      rolagem = Math.min(window.scrollY || 0, 900);
+      agendar();
+    }, { passive: true });
+    rolagem = Math.min(window.scrollY || 0, 900);
+    agendar();
+  }
+
   function iniciar() {
     ligarWhatsapp();
+    ligarParallax();
     ligarRevelacao();
     ligarVideoDemo();
     preencherTextos();

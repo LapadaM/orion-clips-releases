@@ -28,7 +28,7 @@
   <div class="hero">
     <div class="wrap">
       <div class="hero-texto">
-        <span class="selo">🚀 Lançamento · Plano Fundador <span data-plano-preco>R$ 49,50</span>/mês</span>
+        <span class="selo">🚀 Lançamento · de <s>R$ 149</s> por <span data-plano-preco>R$ 49,50</span>/mês</span>
         <h1>Sua live vira cortes <span class="destaque">prontos para postar</span></h1>
         <p class="chamada">A inteligência artificial escolhe os melhores momentos
         e entrega os cortes com legenda e capa, no seu computador.
@@ -37,24 +37,21 @@
           <a class="botao grande" href="conta.html?criar=1">Assinar o Plano Fundador</a>
           <a class="botao grande secundario" href="conta.html">Já sou cliente</a>
         </div>
-        <p class="nota"><b>Preço de fundador travado:</b> quem assina agora mantém esse valor enquanto mantiver a assinatura. Sem fidelidade — cancele quando quiser.<br>Windows 10 ou 11 (64 bits) · 1 computador por conta</p>
+        <p class="nota"><b>De R$ 149 por R$ 49,50 no lançamento.</b> <b>Preço de fundador travado:</b> quem assina agora mantém esse valor enquanto mantiver a assinatura. Sem fidelidade — cancele quando quiser.<br>Windows 10 ou 11 (64 bits) · 1 computador por conta</p>
       </div>
-      <div class="hero-visual" role="img" aria-label="Ilustração do programa: live monitorada virando cortes verticais com legenda, prontos para aprovar e postar">
-        <div class="janela-programa">
-          <div class="janela-topo"><span></span><span></span><span></span><b>ORION CLIPS</b></div>
-          <div class="janela-corpo">
-            <div class="live-cartao"><span class="ao-vivo">AO VIVO · MONITORANDO</span>
-              <strong>Sua live sendo acompanhada</strong>
-              <small>Gravando e separando os melhores momentos</small>
-              <div class="barra"><i style="width:72%"></i></div></div>
-            <div class="cortes-linha">
-              <div class="corte"><div class="corte-video webcam"></div><p>“Olha esse momento!”</p><span>Corte pronto</span></div>
-              <div class="corte"><div class="corte-video jogo"></div><p>Legenda automática</p><span>Com capa</span></div>
-              <div class="corte"><div class="corte-video rosto"></div><p>Você aprova</p><span>Depois posta</span></div>
-            </div>
+      <div class="hero-visual" data-parallax>
+        <div class="hero-brilho" aria-hidden="true"></div>
+        <figure class="celular-demo">
+          <div class="celular-moldura">
+            <span class="celular-camera" aria-hidden="true"></span>
+            <video class="celular-video" src="corte-demo.mp4"
+              poster="corte-demo.jpg" autoplay muted loop playsinline
+              preload="metadata"
+              aria-label="Corte real feito pelo ORION CLIPS, tocando sem som dentro do celular"></video>
           </div>
-        </div>
-        <p class="muda hero-legenda">Ilustração da tela do programa: a live entra, os cortes saem prontos para você aprovar.</p>
+          <img class="celular-logo" src="logo.png" alt="ORION CLIPS">
+          <figcaption class="muda hero-legenda">Corte real feito pelo programa, do jeito que sai para postar.</figcaption>
+        </figure>
       </div>
       <div class="video-caixa" id="video-demo" hidden></div>
     </div>
@@ -125,6 +122,7 @@
       <h2 class="centro">Um plano só, sem pegadinha</h2>
       <div class="plano-caixa">
         <div class="nome">Plano Fundador</div>
+        <div class="preco-de">de <s>R$ 149</s> por</div>
         <div class="preco"><span data-plano-preco>R$ 49,50</span><small>/mês</small></div>
         <ul>
           <li>Cortes com legenda e capa</li>
@@ -135,7 +133,7 @@
           <li>1 computador por conta · cancele quando quiser</li>
         </ul>
         <a class="botao grande bloco" href="conta.html?criar=1">Assinar agora</a>
-        <p class="nota">Preço de lançamento para fundadores: assinou agora, o valor fica travado enquanto mantiver a assinatura. Pix ou cartão, sem fidelidade.</p>
+        <p class="nota">De R$ 149 por R$ 49,50 no lançamento: assinou agora, o valor promocional fica travado enquanto mantiver a assinatura. Pix ou cartão, sem fidelidade.</p>
       </div>
     </div>
   </section>

@@ -1,4 +1,4 @@
-/* ORION CLIPS — site e painel (1.0.44).
+/* ORION CLIPS — site e painel (1.0.45).
    Tema da referencia do Pedro: azul-noite plano com ciano,
    tela cheia, menu curto, cartoes simples, pouco texto.
    Sem fonte externa, sem biblioteca, sem efeito pesado. */
@@ -51,7 +51,20 @@ p{color:var(--muda)}
 .botao.bloco{display:block;width:100%}
 .link-botao{background:none;border:0;color:var(--ac);cursor:pointer;
   font-size:15px;text-decoration:underline;padding:4px}
-.hero{padding:64px 0 56px}
+.hero{--mx:0;--my:0;--rolagem:0;position:relative;overflow:hidden;
+  padding:64px 0 56px;isolation:isolate}
+.hero::before,.hero::after{content:"";position:absolute;inset:-22%;
+  z-index:-1;pointer-events:none;will-change:transform}
+.hero::before{background:
+  radial-gradient(560px 380px at 82% 22%,rgba(47,212,255,.20),transparent 65%),
+  radial-gradient(640px 460px at 8% 88%,rgba(35,84,255,.16),transparent 68%);
+  transform:translate3d(calc(var(--mx)*-22px),
+    calc(var(--my)*-16px + var(--rolagem)*.16px),0)}
+.hero::after{background:
+  radial-gradient(340px 260px at 62% 82%,rgba(47,212,255,.12),transparent 66%),
+  radial-gradient(420px 300px at 28% 8%,rgba(90,70,255,.12),transparent 68%);
+  transform:translate3d(calc(var(--mx)*30px),
+    calc(var(--my)*20px - var(--rolagem)*.10px),0)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   gap:clamp(28px,4vw,64px);align-items:center}
 .selo{display:inline-block;background:var(--card);color:var(--ac);
@@ -89,6 +102,31 @@ p{color:var(--muda)}
 .corte p{margin:0 0 6px;font-weight:700;font-size:14.5px;color:var(--texto)}
 .corte span{color:var(--ok);font-size:13px;font-weight:800}
 @media(max-width:640px){.cortes-linha{gap:8px}.corte p{font-size:12.5px}}
+.hero-visual{position:relative;display:grid;place-items:center;min-height:520px}
+.hero-brilho{position:absolute;width:min(430px,86%);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(47,212,255,.28),transparent 66%);
+  filter:blur(8px);transform:translate3d(calc(var(--mx)*-34px),
+  calc(var(--my)*-24px + var(--rolagem)*.08px),0);pointer-events:none}
+.celular-demo{position:relative;margin:0;display:grid;justify-items:center;gap:14px;
+  transform:translate3d(calc(var(--mx)*14px),
+  calc(var(--my)*10px - var(--rolagem)*.05px),0) rotate(5deg)}
+.celular-moldura{position:relative;width:min(300px,72vw);aspect-ratio:9/19.2;
+  padding:10px;border:3px solid #2b7fb8;border-radius:44px;background:#02050d;
+  box-shadow:0 34px 80px rgba(0,0,0,.55),0 0 42px rgba(47,212,255,.22)}
+.celular-moldura::before,.celular-moldura::after{content:"";position:absolute;
+  right:-7px;width:4px;border-radius:99px;background:#2b7fb8}
+.celular-moldura::before{top:24%;height:74px}
+.celular-moldura::after{top:36%;height:46px}
+.celular-camera{position:absolute;z-index:2;top:20px;left:50%;width:92px;height:24px;
+  transform:translateX(-50%);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;background:#02050d}
+.celular-camera::after{content:"";position:absolute;right:12px;top:6px;width:10px;
+  height:10px;border-radius:50%;background:#315cff;box-shadow:inset 0 0 3px #9fdfff}
+.celular-video{display:block;width:100%;height:100%;object-fit:cover;border-radius:35px;background:#000}
+.celular-logo{width:230px;max-width:78%;height:auto;filter:drop-shadow(0 8px 22px rgba(47,212,255,.25))}
+.celular-demo figcaption{transform:rotate(-5deg)}
+@media(max-width:960px){.hero-visual{min-height:0;padding:18px 0 6px}}
+@media(max-width:560px){.celular-moldura{width:min(262px,76vw)}}
 .video-caixa{max-width:860px;margin:24px auto 0;aspect-ratio:16/9;
   background:var(--card);border-radius:16px;overflow:hidden;position:relative}
 .video-caixa iframe,.video-caixa video{width:100%;height:100%;border:0;display:block}
@@ -115,7 +153,9 @@ p{color:var(--muda)}
   border:2px solid var(--ac);border-radius:16px;padding:30px;text-align:center}
 .plano-caixa .nome{color:var(--ac);font-weight:800;letter-spacing:1px;
   text-transform:uppercase;font-size:14px}
-.plano-caixa .preco{font-size:52px;font-weight:800;line-height:1.1;margin:10px 0 2px}
+.plano-caixa .preco-de{color:var(--muda);font-size:19px;font-weight:700;margin-top:10px}
+.plano-caixa .preco-de s{color:var(--erro)}
+.plano-caixa .preco{font-size:52px;font-weight:800;line-height:1.1;margin:2px 0 2px}
 .plano-caixa .preco small{font-size:19px;color:var(--muda);font-weight:600}
 .plano-caixa ul{list-style:none;padding:0;margin:22px 0;text-align:left}
 .plano-caixa li{padding:7px 0 7px 30px;position:relative}
@@ -271,4 +311,11 @@ body.painel-logado #titulo-conta{text-align:left}
 @media(prefers-reduced-motion:reduce){
   .revelar{opacity:1;transform:none;transition:none}
   html{scroll-behavior:auto}
+  .hero::before,.hero::after,.hero-brilho{transform:none}
+  .celular-demo{transform:rotate(5deg)}
 }
+
+/* Cursos gravados (1.0.45): video do YouTube nao listado no painel */
+.curso-gravado{margin:0 0 22px}
+.curso-gravado h4{margin:0 0 6px;font-size:18px}
+.curso-gravado .video-caixa{margin-top:10px;max-width:none}

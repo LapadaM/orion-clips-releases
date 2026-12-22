@@ -77,9 +77,11 @@ window.ORION_CONFIG = {
     }
   },
 
-  // ---- Gravacoes das aulas anteriores -----------------------
-  // Adicionar uma linha por gravacao, da mais nova para a mais
-  // velha. Exemplo:
+  // ---- Gravacoes das aulas anteriores (legado) --------------
+  // Curso gravado novo NAO entra aqui: cadastre no painel, em
+  // Administracao > Cursos gravados (titulo + link do YouTube nao
+  // listado), e ele aparece so para cliente com plano ativo.
+  // Esta lista antiga continua valendo se ja tiver algo. Exemplo:
   //   { titulo: "Como configurar seu primeiro canal",
   //     data: "2026-12-20",
   //     url: "https://www.youtube.com/watch?v=XXXXXXXXXXX" },
