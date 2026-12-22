@@ -386,7 +386,6 @@
     });
     dadosResumo.equipe = d.equipe;
     desenharResumo();
-    listarIas();
     caixa.innerHTML = "";
     if (!d.equipe.length) {
       caixa.appendChild(el("p", "muda", "Ninguém na equipe ainda."));
@@ -444,56 +443,6 @@
         if (r.ok) listarEquipe();
       });
       linha.appendChild(botoes);
-      caixa.appendChild(linha);
-    });
-  }
-
-  // ---- Convite de IA da Assistencia (1.0.46): nome + cargo, sem
-  // e-mail; o servidor gera o link e ele aparece uma unica vez ----
-  async function listarIas() {
-    var caixa = $("admin-ias");
-    if (!caixa) return;
-    var d = await adminLicencas({ acao: "listar-convites-ia" });
-    caixa.innerHTML = "";
-    if (!d.ok) {
-      caixa.appendChild(el("p", "muda",
-        mensagemAdmin(d, "admin-licencas")));
-      return;
-    }
-    if (!d.agentes_ia.length) {
-      caixa.appendChild(el("p", "muda",
-        "Nenhuma IA convidada ainda. Escreva o nome e o cargo aqui " +
-        "em cima e gere o link."));
-      return;
-    }
-    d.agentes_ia.forEach(function (ia) {
-      var linha = el("div");
-      linha.style.cssText = "border-top:1px solid var(--borda,#2a3a5f);" +
-        "padding:10px 0";
-      var estado = ia.estado === "ativo" ? "link ativo"
-        : ia.estado === "expirado" ? "link expirado" : "link revogado";
-      linha.appendChild(el("b", null,
-        ia.nome + (ia.cargo ? " · " + ia.cargo : "") + " — " + estado));
-      linha.appendChild(el("div", "muda",
-        (ia.expira_em ? "válido até " + quando(ia.expira_em) : "") +
-        (ia.ultimo_uso_em
-          ? " · último uso " + quando(ia.ultimo_uso_em)
-          : " · ainda não usou")));
-      if (ia.estado === "ativo") {
-        var b = el("button", "botao secundario", "Revogar link");
-        b.type = "button";
-        b.style.marginTop = "8px";
-        b.onclick = async function () {
-          if (!confirm("Revogar o link de " + ia.nome +
-              "? A IA perde o acesso à Assistência na hora.")) return;
-          var r = await adminLicencas({ acao: "revogar-convite-ia",
-            agente_ia_id: ia.id });
-          aviso("admin-ia-aviso",
-            r.ok ? "Link revogado." : r.mensagem, r.ok);
-          listarIas();
-        };
-        linha.appendChild(b);
-      }
       caixa.appendChild(linha);
     });
   }
@@ -829,41 +778,6 @@
   }
 
 
-  ligarBotao("ia-convite-gerar", async function () {
-    var nome = $("ia-convite-nome").value.trim();
-    if (!nome) {
-      aviso("admin-ia-aviso",
-        "Escreva o nome da IA (ex.: Muse). Não precisa de e-mail.");
-      return;
-    }
-    this.disabled = true;
-    var d = await adminLicencas({ acao: "criar-convite-ia",
-      nome: nome,
-      cargo: $("ia-convite-cargo").value.trim(),
-      validade_dias: parseInt($("ia-convite-validade").value, 10) || 90 });
-    aviso("admin-ia-aviso", d.mensagem || "", d.ok);
-    if (d.ok && d.token) {
-      // Token no fragmento (#): nao vai para servidor nem log.
-      $("ia-link-convite").value =
-        "https://orionclips.com.br/conta#assistencia-ia=" + d.token;
-      $("ia-convite-gerado").hidden = false;
-      $("ia-convite-nome").value = "";
-      $("ia-convite-cargo").value = "";
-      listarIas();
-    }
-    this.disabled = false;
-  });
-  ligarBotao("ia-copiar-convite", async function () {
-    var campo = $("ia-link-convite");
-    campo.select();
-    try {
-      await navigator.clipboard.writeText(campo.value);
-      aviso("admin-ia-aviso", "Link copiado!", true);
-    } catch (e) {
-      aviso("admin-ia-aviso",
-        "Link selecionado: aperte Ctrl+C para copiar.", true);
-    }
-  });
   ligarBotao("admin-atualizar", listarChamados);
   ligarBotao("admin-atualizar-clientes", listarClientes);
   ligarBotao("admin-assumir", function () { acaoConversa("assumir"); });

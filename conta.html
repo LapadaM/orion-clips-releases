@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="https://orionclips.com.br/previa-link.jpg">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=1.0.49">
 </head>
 <body>
 
@@ -489,12 +489,12 @@
 
         <div class="cartao" id="admin-equipe-cartao" data-so-admin data-admin-secao="admin-equipe-cartao">
           <h3>Equipe de atendimento</h3>
-          <p class="muda" style="font-size:14.5px">Crie assistentes e
-          administradores para trabalharem no painel, com nome e cargo.
-          A pessoa recebe um convite no e-mail e cria a própria senha —
-          você nunca define nem vê a senha de ninguém. Assistente atende
-          os chats da Assistência com o nome/cargo indicado; administrador
-          também gerencia clientes e a equipe.</p>
+          <p class="muda" style="font-size:14.5px">Crie o acesso de quem
+          vai atender a Assistência: nome, e-mail e cargo. A pessoa recebe
+          um convite no e-mail e cria a própria senha — você nunca define
+          nem vê a senha de ninguém. Assistente entra com o login dele e
+          vê só a Assistência, com o nome/cargo indicado na conversa;
+          administrador também gerencia clientes e a equipe.</p>
           <div class="aviso" id="admin-equipe-aviso" role="alert"></div>
           <label for="equipe-nome">Nome da pessoa</label>
           <input id="equipe-nome" type="text" placeholder="Ex.: Gabriele">
@@ -511,33 +511,6 @@
           <button type="button" class="botao bloco" id="equipe-criar"
             style="margin-top:14px">Criar acesso da equipe</button>
 
-          <h4 style="margin-top:26px">Convidar uma IA (sem e-mail)</h4>
-          <p class="muda" style="font-size:14.5px">Para o Muse ou
-          outra IA atender a Assistência: escreva só o nome e o
-          cargo e gere o link. Não precisa de e-mail nem de senha —
-          quem tiver o link entra direto na fila da Assistência com
-          esse nome/cargo, e só nela (não vê clientes, equipe nem
-          administração). O link vale como uma senha: aparece uma
-          única vez, copie e entregue só para a IA. Dá para revogar
-          aqui a qualquer hora.</p>
-          <div class="aviso" id="admin-ia-aviso" role="alert"></div>
-          <label for="ia-convite-nome">Nome da IA</label>
-          <input id="ia-convite-nome" type="text" placeholder="Ex.: Muse">
-          <label for="ia-convite-cargo">Cargo</label>
-          <input id="ia-convite-cargo" type="text"
-            placeholder="Ex.: Assistente da noite">
-          <label for="ia-convite-validade">Validade do link (dias)</label>
-          <input id="ia-convite-validade" type="number" value="90" min="1" max="365">
-          <button type="button" class="botao bloco" id="ia-convite-gerar"
-            style="margin-top:14px">Gerar link da IA</button>
-          <div id="ia-convite-gerado" hidden>
-            <label for="ia-link-convite">Link da IA — copie agora, ele não aparece de novo</label>
-            <input id="ia-link-convite" type="text" readonly>
-            <p><button type="button" class="botao secundario"
-              id="ia-copiar-convite">Copiar link</button></p>
-          </div>
-          <h4 style="margin-top:22px">IAs convidadas</h4>
-          <div id="admin-ias"><p class="muda">Carregando…</p></div>
           <h4 style="margin-top:22px">Quem já está na equipe</h4>
           <div id="admin-equipe"><p class="muda">Carregando…</p></div>
         </div>
@@ -614,11 +587,12 @@
   <span>Falar no WhatsApp</span>
 </a>
 
-<script src="config.js"></script>
-<script src="site.js"></script>
-<script src="conta.js"></script>
-<script src="suporte.js"></script>
-<script src="parceiros.js"></script>
-<script src="admin.js"></script>
+<script src="config.js?v=1.0.49"></script>
+<script src="orion-assistente.js?v=1.0.49" defer></script>
+<script src="site.js?v=1.0.49"></script>
+<script src="conta.js?v=1.0.49"></script>
+<script src="suporte.js?v=1.0.49"></script>
+<script src="parceiros.js?v=1.0.49"></script>
+<script src="admin.js?v=1.0.49"></script>
 </body>
 </html>

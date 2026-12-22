@@ -471,3 +471,18 @@ body.painel-logado #titulo-conta{text-align:left}
 .abas button[aria-selected="true"]{border-color:var(--ac)}
 /* Play redondo de verdade, sem virar oval no celular. */
 .video-vazio .play{flex:none;aspect-ratio:1}
+
+/* PC (Pedro aprovou a imagem, 22/12): menu lateral estreito e
+   fixo a esquerda, conteudo largo a direita, sem botao Menu.
+   Regra explicita de tela larga, depois das regras do celular,
+   para a barra do celular nunca virar item da grade e empurrar
+   o menu para a coluna larga (menu gigante no computador).
+   No celular (ate 860px) nada muda: menu escondido deslizando. */
+@media(min-width:861px){
+  #tela-conta:not([hidden]){grid-template-columns:264px minmax(0,1fr)}
+  .painel-barra-celular,#menu-celular-fechar,#menu-celular-fundo{
+    display:none!important}
+  .painel-lateral{position:sticky;top:84px;width:auto;
+    transform:none;box-shadow:none}
+  body.menu-celular-aberto{overflow:auto}
+}
