@@ -24,7 +24,7 @@ window.ORION_CONFIG = {
   // pais (55) + DDD + numero. Exemplo: "5511987654321".
   // Enquanto estiver com zeros, o botao avisa que o numero
   // ainda nao foi configurado em vez de abrir conversa errada.
-  WHATSAPP_NUMERO: "5500000000000", // TROCAR pelo numero real
+  WHATSAPP_NUMERO: "", // vazio = botoes de WhatsApp nao aparecem
   WHATSAPP_MENSAGEM: "Olá! Quero saber mais sobre o ORION CLIPS.",
 
   // ---- Video de demonstracao (pagina inicial) ---------------
@@ -65,15 +65,15 @@ window.ORION_CONFIG = {
       descricao: "Para quem recém comprou: comandos básicos, " +
         "primeira configuração e os primeiros cortes, com uma " +
         "pessoa explicando ao vivo.",
-      dias: "Segunda a sexta", // TROCAR se mudar
-      horario: "19h (horário de Brasília)" // TROCAR pelo horario real
+      dias: "", // vazio = horario a confirmar no painel
+      horario: ""
     },
     demonstracao: {
       titulo: "Live de dúvidas com clientes",
       descricao: "Encontro ao vivo com vários clientes para tirar " +
         "dúvidas, mostrar funções do programa e trocar ideias.",
-      dias: "Quarta-feira", // TROCAR pelo dia real
-      horario: "20h (horário de Brasília)" // TROCAR pelo horario real
+      dias: "",
+      horario: ""
     }
   },
 

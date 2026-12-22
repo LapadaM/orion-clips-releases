@@ -62,12 +62,9 @@
         a.target = "_blank";
         a.rel = "noopener";
       } else {
-        a.href = "#";
-        a.addEventListener("click", function (ev) {
-          ev.preventDefault();
-          alert("O WhatsApp de contato ainda está sendo configurado. " +
-            "Volte em breve ou crie sua conta para testar grátis.");
-        });
+        // Sem numero real configurado, o botao nao aparece:
+        // nada de placeholder clicavel no site.
+        a.hidden = true;
       }
     });
   }
@@ -118,8 +115,10 @@
   function ligarVideoDemo() {
     var caixa = $("video-demo");
     if (!caixa) return;
-    // Sem VIDEO_DEMO_URL no config, fica o espaco "em breve" do HTML.
-    montarVideo(caixa, CFG.VIDEO_DEMO_URL, "Demonstração do ORION CLIPS");
+    // Sem VIDEO_DEMO_URL, nenhuma caixa de video aparece (a prova
+    // visual da inicial e a ilustracao do programa).
+    if (montarVideo(caixa, CFG.VIDEO_DEMO_URL,
+        "Demonstração do ORION CLIPS")) caixa.hidden = false;
   }
 
   // ---------- live incorporada (aulas na conta do cliente) ----------
@@ -209,7 +208,8 @@
         if (titulo && dados.titulo) titulo.textContent = dados.titulo;
         if (quando) {
           quando.textContent = [dados.dias, dados.horario]
-            .filter(Boolean).join(" · ");
+            .filter(Boolean).join(" · ") ||
+            "Horário confirmado aqui no painel";
         }
         if (descricao && dados.descricao) descricao.textContent = dados.descricao;
       });

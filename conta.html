@@ -6,13 +6,15 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Painel do cliente — ORION CLIPS</title>
 <meta name="description" content="Crie sua conta do ORION CLIPS, assine o Plano Fundador, baixe o programa e gerencie seu plano.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 
 <header class="topo">
   <div class="wrap">
-    <a class="logo" href="index.html">ORION <span>CLIPS</span></a>
+    <a class="logo" href="index.html" aria-label="ORION CLIPS — página inicial"><img src="logo.png" alt="ORION CLIPS"></a>
     <nav class="menu" aria-label="Menu principal">
       <a href="index.html#o-que-faz">O que faz</a>
       <a href="index.html#plano">Plano</a>
@@ -74,8 +76,43 @@
 
         <!-- conta conectada -->
         <div id="tela-conta" hidden>
-         <div class="painel-grade">
-          <div class="cartao painel-resumo">
+         <aside class="painel-lateral" aria-label="Menu do painel">
+           <img class="painel-logo" src="logo.png" alt="ORION CLIPS">
+           <div class="painel-identidade">
+             <span class="painel-avatar" id="painel-inicial" aria-hidden="true">O</span>
+             <strong id="painel-nome">Sua conta</strong>
+             <span class="muda" id="painel-email"></span>
+             <span class="selo-papel" id="selo-papel">Cliente</span>
+           </div>
+           <nav class="painel-menu">
+             <button type="button" data-ir-secao="visao-geral" aria-current="page">Visão geral</button>
+             <button type="button" data-ir-secao="aulas">Aulas para clientes</button>
+             <button type="button" data-ir-secao="assistencia">Assistência</button>
+             <button type="button" data-ir-secao="parceiro">Parceiro e reembolso</button>
+             <button type="button" class="menu-administracao" id="nav-administracao" data-ir-secao="administracao" hidden>Administração</button>
+           </nav>
+           <div class="painel-promo">
+             <strong>Indique e ganhe</strong>
+             <span>Comissão na primeira compra de cada cliente indicado.</span>
+             <button type="button" class="botao" data-ir-secao="parceiro">Ver meu link</button>
+           </div>
+           <button type="button" class="link-botao painel-sair" id="botao-sair">Sair da conta</button>
+         </aside>
+         <div class="painel-conteudo">
+         <div class="painel-banner" data-painel-secao="visao-geral">
+            <div><h2 id="banner-saudacao">Olá!</h2>
+            <p>Confira abaixo um resumo da sua conta.</p></div>
+            <div class="banner-plano"><strong id="banner-plano">Seu plano</strong>
+            <span id="banner-plano-estado">Conferindo sua conta…</span></div>
+          </div>
+          <div class="painel-stats" data-painel-secao="visao-geral">
+            <div class="stat"><span>Sua assinatura</span><strong id="stat-plano">—</strong><small id="stat-situacao">—</small></div>
+            <div class="stat"><span>Validade</span><strong id="stat-validade">—</strong><small id="stat-dias">—</small></div>
+            <div class="stat"><span>Computador ativo</span><strong id="stat-computador">—</strong><small>1 computador por conta</small></div>
+            <div class="stat"><span>Versão para baixar</span><strong id="stat-versao">—</strong><small>Atualização diária às 18:00</small></div>
+          </div>
+          <div class="painel-grade">
+          <div class="cartao painel-resumo" data-painel-secao="visao-geral">
           <h3 id="saudacao">Sua conta</h3>
           <p class="muda" id="conta-email" style="font-size:14.5px"></p>
 
@@ -134,9 +171,9 @@
 
           </div>
           <!-- aulas ao vivo: so com plano ativo ou teste (conta.js libera) -->
-          <div class="cartao painel-aulas" id="aulas-ao-vivo" hidden>
+          <div class="cartao painel-aulas" id="aulas-ao-vivo" data-painel-secao="aulas" hidden>
             <hr style="border:none;border-top:1px solid var(--borda,#2a3a5f);margin:26px 0">
-            <h3>🎓 Aulas para clientes</h3>
+            <h3>Aulas para clientes</h3>
             <div class="abas" role="tablist" aria-label="Aulas ao vivo ou gravadas">
               <button type="button" id="aba-aulas-vivo" role="tab" aria-selected="true">Ao vivo</button>
               <button type="button" id="aba-aulas-gravadas" role="tab" aria-selected="false">Videoaulas gravadas</button>
@@ -161,17 +198,17 @@
             </div>
             <div class="grade agenda" style="margin-top:20px">
               <article class="cartao" id="agenda-ensino">
-                <div class="icone" aria-hidden="true">🎓</div>
+                
                 <h3 data-agenda-titulo>Aula para iniciantes</h3>
-                <p class="quando" data-agenda-quando>Segunda a sexta · 19h (horário de Brasília)</p>
+                <p class="quando" data-agenda-quando>Horário confirmado aqui no painel</p>
                 <p data-agenda-descricao>Para quem recém comprou: comandos
                 básicos, primeira configuração e os primeiros cortes, com
                 uma pessoa explicando ao vivo.</p>
               </article>
               <article class="cartao" id="agenda-demonstracao">
-                <div class="icone" aria-hidden="true">💬</div>
+                
                 <h3 data-agenda-titulo>Live de dúvidas com clientes</h3>
-                <p class="quando" data-agenda-quando>Quarta-feira · 20h (horário de Brasília)</p>
+                <p class="quando" data-agenda-quando>Horário confirmado aqui no painel</p>
                 <p data-agenda-descricao>Encontro ao vivo com vários clientes
                 para tirar dúvidas, mostrar funções e trocar ideias.</p>
               </article>
@@ -189,90 +226,12 @@
 
 
          </div>
-          <!-- ferramentas do cliente: so plano ativo/teste -->
-          <div class="cartao painel-ferramentas" id="ferramentas-cliente" hidden>
-            <hr style="border:none;border-top:1px solid var(--borda,#2a3a5f);margin:26px 0">
-            <h3>🧰 Ferramentas do cliente</h3>
-            <div class="ferramentas-grade">
-
-            <div class="ferramenta"><h4>Análise de canal com IA</h4>
-            <p class="muda" style="font-size:14.5px">Usa a sua chave
-            gratuita do Gemini ou do Groq, guardada só neste navegador e
-            enviada só para o provedor. Sem chave, esta ferramenta não
-            roda e o resto do painel funciona normal.</p>
-            <label for="ia-provedor">Provedor da IA</label>
-            <select id="ia-provedor"><option value="gemini">Gemini (Google)</option>
-            <option value="groq">Groq</option></select>
-            <label for="ia-chave">Sua chave gratuita</label>
-            <input id="ia-chave" type="password" autocomplete="off"
-              placeholder="Cole sua chave aqui">
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-              <button type="button" class="botao secundario" id="botao-salvar-ia">Guardar chave neste navegador</button>
-              <button type="button" class="botao secundario" id="botao-apagar-ia">Apagar chave</button>
-            </div>
-            <div class="aviso" id="aviso-ia" role="alert"></div>
-            <label for="analise-canal">Nome ou link do canal</label>
-            <input id="analise-canal" type="text" placeholder="@seucanal">
-            <label for="analise-rede">Rede</label>
-            <select id="analise-rede"><option>TikTok</option><option>YouTube</option>
-            <option>Twitch</option><option>Kick</option><option>Instagram</option>
-            <option>Kwai</option></select>
-            <label for="analise-nicho">Nicho (opcional)</label>
-            <input id="analise-nicho" type="text" placeholder="Ex.: gameplay, podcast, react">
-            <button type="button" class="botao bloco" id="botao-analisar" style="margin-top:14px">Analisar meu canal</button>
-            <div class="aviso" id="aviso-analise" role="alert"></div>
-            <pre id="resultado-analise" hidden style="white-space:pre-wrap"></pre>
-
-            </div>
-            <div class="ferramenta"><h4>Melhor horário para postar</h4>
-            <label for="horario-rede">Rede</label>
-            <select id="horario-rede"><option value="tiktok">TikTok</option>
-            <option value="youtube">YouTube Shorts</option>
-            <option value="instagram">Instagram Reels</option>
-            <option value="kwai">Kwai</option><option value="facebook">Facebook</option>
-            <option value="x">X</option></select>
-            <button type="button" class="botao bloco" id="botao-horario" style="margin-top:14px">Ver horários sugeridos</button>
-            <div id="resultado-horario" hidden style="margin-top:12px"></div>
-
-            </div>
-            <div class="ferramenta"><h4>Resultados dos cortes</h4>
-            <label for="resultado-titulo">Título do corte</label>
-            <input id="resultado-titulo" type="text">
-            <label for="resultado-rede">Rede</label>
-            <select id="resultado-rede"><option>TikTok</option><option>YouTube</option>
-            <option>Instagram</option><option>Kwai</option><option>Facebook</option>
-            <option>X</option></select>
-            <label for="resultado-views">Visualizações</label>
-            <input id="resultado-views" type="number" min="0" value="0">
-            <label for="resultado-curtidas">Curtidas</label>
-            <input id="resultado-curtidas" type="number" min="0" value="0">
-            <label for="resultado-comentarios">Comentários</label>
-            <input id="resultado-comentarios" type="number" min="0" value="0">
-            <label for="resultado-compartilhamentos">Compartilhamentos</label>
-            <input id="resultado-compartilhamentos" type="number" min="0" value="0">
-            <button type="button" class="botao bloco" id="botao-resultado" style="margin-top:14px">Registrar resultado</button>
-            <div class="aviso" id="aviso-resultados" role="alert"></div>
-            <div id="lista-resultados" style="margin-top:12px"></div>
-
-            </div>
-            <div class="ferramenta"><h4>Diagnóstico do programa</h4>
-            <p class="muda" style="font-size:14.5px">Confere sua conexão e
-            o servidor da conta, e monta um resuminho para mandar ao suporte
-            se precisar.</p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <button type="button" class="botao secundario" id="botao-diagnostico">Rodar diagnóstico</button>
-              <button type="button" class="botao secundario" id="botao-copiar-diagnostico">Copiar diagnóstico</button>
-            </div>
-            <div class="aviso" id="aviso-diagnostico" role="alert"></div>
-            <pre id="resultado-diagnostico" hidden style="white-space:pre-wrap"></pre>
-            </div>
-            </div>
-          </div>
 
 
 
-          <div class="cartao" id="status-cliente">
-            <h3>📊 Status da sua conta</h3>
+
+          <div class="cartao" id="status-cliente" data-painel-secao="visao-geral">
+            <h3>Status da sua conta</h3>
             <div class="estado-plano">
               <div class="linha"><span class="rotulo">Plano</span>
                 <span class="valor" id="status-plano">—</span></div>
@@ -293,8 +252,8 @@
           </div>
 
           <!-- assistencia: reportar problema + chat (1.0.39) -->
-          <div class="cartao" id="assistencia-cliente">
-            <h3>💬 Assistência</h3>
+          <div class="cartao" id="assistencia-cliente" data-painel-secao="assistencia">
+            <h3>Assistência</h3>
             <p class="muda" style="font-size:14.5px">Deu algum problema?
             Conte aqui que a gente confere e responde nesta mesma conversa.
             Correções entram na atualização diária das
@@ -321,36 +280,49 @@
 
           <!-- reembolso: pedido com aprovacao da administracao,
                nunca automatico (1.0.41) -->
-          <div class="cartao" id="reembolso">
-            <h3>↩️ Reembolso</h3>
+          <div class="cartao" id="reembolso" data-painel-secao="parceiro">
+            <h3>Reembolso</h3>
             <div id="reembolso-conteudo"><p class="muda">Carregando…</p></div>
           </div>
 
           <!-- parceiros: afiliados/streamers (1.0.41) -->
-          <div class="cartao" id="parceiro">
-            <h3>🤝 Quero virar parceiro — Indique e ganhe</h3>
+          <div class="cartao" id="parceiro" data-painel-secao="parceiro">
+            <h3>Quero virar parceiro — Indique e ganhe</h3>
             <div id="parceiro-conteudo"><p class="muda">Carregando…</p></div>
           </div>
 
           <!-- administracao no MESMO painel (so admin; parceiros.js libera) -->
-          <div class="cartao" id="administracao-painel" hidden>
-            <h3>🛠️ Administração</h3>
+          <div class="cartao administracao-destaque" id="administracao-painel" data-painel-secao="administracao" hidden>
+            <h3>Administração</h3>
             <p class="muda" style="font-size:14.5px">Parceiros, preços e
             promoções, saques e financeiro — aqui dentro do painel único,
             sem página separada. Assistência e equipe continuam nas
             seções acima.</p>
-            <div id="admin-parceiros-conteudo"><p class="muda">Carregando…</p></div>
+            <div class="admin-atalhos" aria-label="Ferramentas rápidas da administração">
+              <button type="button" data-admin-ir="admin-chamados">Fila da assistência</button>
+              <button type="button" data-so-admin data-admin-ir="admin-clientes-cartao">Clientes e acessos</button>
+              <button type="button" data-so-admin data-admin-ir="admin-equipe-cartao">Equipe e permissões</button>
+              <button type="button" data-so-admin data-admin-ir="admin-parceiros-conteudo">Parceiros, saques e reembolsos</button>
+              <button type="button" data-admin-ir="admin-resumo-cartao">Resumo do dia</button>
+            </div>
+            <p class="muda" style="font-size:14px">Suportes chegam na fila da
+            assistência: quem clicar em <b>Iniciei a assistência</b> fica dono
+            da conversa — Pedro, Muse ou outro assistente de plantão, sem
+            responder por cima. Acesso da equipe é dado e tirado em
+            <b>Equipe e permissões</b>, com nome e cargo.</p>
+            <div class="aviso" id="admin-sem-acesso" role="alert"></div>
+            <div id="admin-parceiros-conteudo"><p class="muda">Conferindo seu acesso de administrador…</p></div>
             <div id="admin-login" hidden></div>
             <div id="admin-painel">
 
 
         <div class="cartao" id="admin-resumo-cartao">
-          <h3>☀️ Resumo do dia</h3>
+          <h3>Resumo do dia</h3>
           <div id="admin-resumo"><p class="muda">Carregando…</p></div>
         </div>
 
         <div class="cartao">
-          <h3>💬 Assistência — problemas e conversas</h3>
+          <h3>Assistência — problemas e conversas</h3>
           <p class="muda" style="font-size:14.5px">Quem clicar em
           <b>Iniciei a assistência</b> fica indicado como dono da conversa:
           outro atendente (você, o Muse ou outro agente de plantão) vê o
@@ -429,7 +401,7 @@
         </div>
 
         <div class="cartao" id="admin-equipe-cartao">
-          <h3>👥 Equipe de atendimento</h3>
+          <h3>Equipe de atendimento</h3>
           <p class="muda" style="font-size:14.5px">Crie assistentes e
           administradores para trabalharem no painel, com nome e cargo.
           A pessoa recebe um convite no e-mail e cria a própria senha —
@@ -465,15 +437,11 @@
 
                     </div>
           </div>
-
-          <p class="centro" style="margin-top:20px">
-            <button type="button" class="link-botao" id="botao-sair">Sair da conta</button>
-          </p>
+         </div>
         </div>
 
         <p class="muda centro" style="font-size:13.5px;margin-top:20px">
-        Problemas para entrar ou baixar?
-        <a href="#" data-whatsapp>Chama no WhatsApp</a> que a gente ajuda.</p>
+        Problemas para entrar ou baixar? Use a <b>Assistência</b> aqui no painel que a gente ajuda.</p>
       </div>
     </div>
   </section>
@@ -481,7 +449,7 @@
 
 <footer>
   <div class="wrap">
-    <div class="logo">ORION <span>CLIPS</span></div>
+    <div class="logo"><img src="logo.png" alt="ORION CLIPS"></div>
     <p><a href="index.html">Página inicial</a> ·
     <a href="conta.html#administracao-painel">Administração</a> ·
     <a href="#" data-whatsapp>Falar no WhatsApp</a></p>
@@ -499,7 +467,6 @@
 <script src="config.js"></script>
 <script src="site.js"></script>
 <script src="conta.js"></script>
-<script src="ferramentas.js"></script>
 <script src="suporte.js"></script>
 <script src="parceiros.js"></script>
 <script src="admin.js"></script>

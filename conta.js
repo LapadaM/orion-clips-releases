@@ -230,7 +230,9 @@
         ["dias_restantes", "dias", "dias_restante"]),
       downloadUrl: typeof download === "string" ? download : "",
       versao: primeiro(dados, ["versao", "version"]) || "",
-      computador: computador ? String(computador) : ""
+      computador: computador ? String(computador) : "",
+      papel: String(primeiro(dados, ["papel", "role"]) || "cliente")
+        .toLowerCase()
     };
   }
 
@@ -390,8 +392,6 @@
 
     // Aulas ao vivo: beneficio de cliente — so com plano ativo.
     var aulas = $("aulas-ao-vivo");
-    var ferramentas = $("ferramentas-cliente");
-    if (ferramentas) ferramentas.hidden = !conta.ativo;
     if (aulas) {
       aulas.hidden = !conta.ativo;
       if (conta.ativo && window.ORION_SITE &&
@@ -435,7 +435,115 @@
         ? "v" + conta.versao + " (a mais recente)"
         : "—";
     }
+    if ($("banner-saudacao")) $("banner-saudacao").textContent =
+      nome ? "Olá, " + String(nome).split(" ")[0] + "!" : "Olá!";
+    if ($("banner-plano")) $("banner-plano").textContent =
+      $("plano-nome").textContent;
+    if ($("banner-plano-estado")) $("banner-plano-estado").textContent =
+      situacao.textContent + (validadeTexto
+        ? " · válido até " + validadeTexto : "");
+    if ($("stat-plano")) $("stat-plano").textContent =
+      $("plano-nome").textContent;
+    if ($("stat-situacao")) $("stat-situacao").textContent =
+      situacao.textContent;
+    if ($("stat-validade")) $("stat-validade").textContent =
+      validadeTexto || "—";
+    if ($("stat-dias")) $("stat-dias").textContent = temDias
+      ? $("plano-dias").textContent + " restantes" : "—";
+    if ($("stat-computador")) $("stat-computador").textContent =
+      conta.computador || "nenhum ainda";
+    if ($("stat-versao")) $("stat-versao").textContent = conta.versao
+      ? "v" + conta.versao : "—";
+    if ($("painel-inicial")) $("painel-inicial").textContent =
+      (nome || email || "O").trim().charAt(0).toUpperCase();
+    aplicarPapel(usuario, conta, nome, email);
     mostrarTela("tela-conta");
+    irParaSecao(secaoDoEndereco());
+  }
+
+  // Selo de papel + Administracao em destaque (1.0.43). Quem manda
+  // e o servidor (funcao conta devolve o papel); aqui so mostra.
+  // Papel nao reconhecido nunca some em silencio: se a pessoa veio
+  // pelo endereco da Administracao, a secao abre explicando.
+  function aplicarPapel(usuario, conta, nome, email) {
+    var papel = conta.papel || "cliente";
+    window.ORION_PAPEL = papel;
+    var rotulos = { admin: "Administrador", assistente: "Assistente",
+      cliente: "Cliente" };
+    var selo = $("selo-papel");
+    if (selo) {
+      selo.textContent = rotulos[papel] || "Cliente";
+      selo.className = "selo-papel papel-" + (rotulos[papel] ? papel : "cliente");
+    }
+    if ($("painel-nome")) $("painel-nome").textContent = nome || "Sua conta";
+    if ($("painel-email")) $("painel-email").textContent = email || "";
+    var ehEquipe = papel === "admin" || papel === "assistente";
+    var nav = $("nav-administracao");
+    if (nav) nav.hidden = !ehEquipe;
+    // Nao misturar papeis: assistente atende a fila; clientes,
+    // equipe/permissoes e financeiro sao so do administrador
+    // (o servidor tambem barra, aqui so nao mostra o que nao abre).
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-so-admin]"), function (el) {
+        el.hidden = papel !== "admin";
+      });
+    var secao = $("administracao-painel");
+    if (secao && ehEquipe) secao.hidden = false;
+    if (secao && !ehEquipe &&
+        location.hash === "#administracao-painel") {
+      secao.hidden = false;
+      aviso("admin-sem-acesso",
+        "Esta conta entrou como " + (rotulos[papel] || "cliente") +
+        ", sem papel de administrador reconhecido pelo servidor, " +
+        "por isso a Administração não abre aqui. Se você é o " +
+        "administrador, confira se entrou com o e-mail certo; " +
+        "continuando assim, fale com a assistência.", "info");
+    }
+  }
+
+  // Menu lateral do painel unico: uma secao por vez, sem recarregar.
+  function secaoDoEndereco() {
+    var mapa = { "#administracao-painel": "administracao",
+      "#parceiro": "parceiro", "#reembolso": "parceiro",
+      "#assistencia-cliente": "assistencia",
+      "#aulas-ao-vivo": "aulas" };
+    return mapa[location.hash] || "visao-geral";
+  }
+  function irParaSecao(secao) {
+    var botoes = document.querySelectorAll("[data-ir-secao]");
+    var existe = false;
+    Array.prototype.forEach.call(botoes, function (b) {
+      if (b.getAttribute("data-ir-secao") === secao && !b.hidden) {
+        existe = true;
+      }
+    });
+    if (!existe && secao !== "administracao") secao = "visao-geral";
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-painel-secao]"), function (el) {
+        el.classList.toggle("secao-oculta",
+          el.getAttribute("data-painel-secao") !== secao);
+      });
+    Array.prototype.forEach.call(botoes, function (b) {
+      if (b.getAttribute("data-ir-secao") === secao) {
+        b.setAttribute("aria-current", "page");
+      } else b.removeAttribute("aria-current");
+    });
+  }
+  function ligarMenuPainel() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-admin-ir]"), function (b) {
+        b.addEventListener("click", function () {
+          var alvo = $(b.getAttribute("data-admin-ir"));
+          if (alvo) alvo.scrollIntoView({ behavior: "smooth",
+            block: "start" });
+        });
+      });
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-ir-secao]"), function (b) {
+        b.addEventListener("click", function () {
+          irParaSecao(b.getAttribute("data-ir-secao"));
+        });
+      });
   }
 
   // Busca a situacao na funcao "conta".
@@ -739,6 +847,7 @@
   }
 
   async function iniciar() {
+    ligarMenuPainel();
     $("aba-entrar").addEventListener("click", function () { definirModo("entrar"); });
     $("aba-cadastrar").addEventListener("click", function () { definirModo("cadastrar"); });
     $("formulario").addEventListener("submit", enviarFormulario);

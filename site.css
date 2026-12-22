@@ -247,3 +247,191 @@ body.painel-logado #subtitulo-cadastro{display:none}
 @media(max-width:920px){
   .painel-grade,.ferramentas-grade{grid-template-columns:1fr}
 }
+
+/* ---------- redesenho 1.0.43: painel unico com menu lateral ---------- */
+body.painel-logado .conta-caixa{max-width:1180px}
+body.painel-logado #titulo-conta{text-align:left}
+#tela-conta:not([hidden]){display:grid;grid-template-columns:238px minmax(0,1fr);
+  gap:20px;align-items:start;text-align:left}
+.painel-lateral{position:sticky;top:84px;background:var(--card);
+  border:1px solid var(--borda);border-radius:16px;padding:20px 14px}
+.painel-identidade{display:grid;gap:2px;padding:0 8px 16px;
+  border-bottom:1px solid var(--borda);margin-bottom:14px;overflow-wrap:anywhere}
+.painel-identidade strong{font-size:17px}
+.painel-identidade .muda{font-size:13px}
+.selo-papel{justify-self:start;margin-top:8px;border-radius:999px;
+  padding:3px 12px;font-size:12.5px;font-weight:800;letter-spacing:.4px;
+  background:var(--card2);color:var(--muda);border:1px solid var(--borda)}
+.selo-papel.papel-admin{background:#2B210A;color:var(--aviso);
+  border-color:#6B4E12}
+.selo-papel.papel-assistente{background:#0A2B26;color:var(--ok);
+  border-color:#14532D}
+.painel-menu{display:grid;gap:6px}
+.painel-menu button{width:100%;text-align:left;padding:12px 14px;
+  border:1px solid transparent;border-radius:10px;background:transparent;
+  color:var(--muda);font-size:15.5px;font-weight:700;cursor:pointer}
+.painel-menu button:hover{background:var(--card2);color:var(--texto)}
+.painel-menu button[aria-current="page"]{background:var(--primaria);
+  color:#fff}
+.painel-menu .menu-administracao{border-color:#6B4E12;color:var(--aviso);
+  margin-top:10px}
+.painel-menu .menu-administracao[aria-current="page"]{
+  background:#6B4E12;color:#fff}
+.painel-sair{margin:16px 8px 0}
+.painel-conteudo{min-width:0;display:grid;gap:18px}
+.painel-conteudo .cartao{margin:0}
+.painel-grade{display:block}
+.painel-grade>.cartao{margin-bottom:18px}
+.secao-oculta{display:none!important}
+.administracao-destaque{border:2px solid #6B4E12}
+.administracao-destaque>h3{color:var(--aviso);font-size:22px}
+@media(max-width:860px){
+  #tela-conta:not([hidden]){grid-template-columns:1fr}
+  .painel-lateral{position:static}
+  .painel-menu{display:flex;overflow-x:auto;padding-bottom:4px}
+  .painel-menu button{white-space:nowrap;width:auto}
+  .painel-menu .menu-administracao{margin-top:0}
+}
+
+/* ---------- redesenho 1.0.43: hero com prova visual ---------- */
+.hero{padding:56px 0 48px}
+.hero-visual{max-width:880px;margin:42px auto 0}
+.janela-programa{background:var(--card);border:1px solid var(--borda);
+  border-radius:18px;overflow:hidden;text-align:left;
+  box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.janela-topo{display:flex;align-items:center;gap:7px;padding:12px 16px;
+  background:var(--card2);border-bottom:1px solid var(--borda)}
+.janela-topo span{width:11px;height:11px;border-radius:50%;
+  background:var(--borda)}
+.janela-topo b{margin-left:10px;letter-spacing:1px;font-size:14px}
+.janela-corpo{padding:20px;display:grid;gap:18px}
+.live-cartao{background:var(--card2);border:1px solid var(--borda);
+  border-radius:14px;padding:18px;display:grid;gap:6px}
+.ao-vivo{justify-self:start;background:#7A2233;color:#FFD7D7;
+  border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;
+  letter-spacing:.5px}
+.live-cartao strong{font-size:19px}
+.live-cartao small{color:var(--muda)}
+.barra{height:8px;border-radius:99px;background:var(--input);
+  overflow:hidden;margin-top:8px}
+.barra i{display:block;height:100%;background:var(--ciano);
+  border-radius:99px}
+.cortes-linha{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.corte{background:var(--card2);border:1px solid var(--borda);
+  border-radius:14px;padding:12px;text-align:center}
+.corte-video{aspect-ratio:9/12;border-radius:10px;margin-bottom:10px;
+  background:linear-gradient(180deg,#12306E 0 34%,#071A3D 34% 100%)}
+.corte-video.jogo{background:linear-gradient(180deg,#0B4BD6 0 34%,#123B2A 34% 100%)}
+.corte-video.rosto{background:linear-gradient(180deg,#12306E 0 34%,#2B210A 34% 100%)}
+.corte p{margin:0 0 6px;font-weight:700;font-size:14.5px}
+.corte span{color:var(--ok);font-size:13px;font-weight:800}
+.hero-legenda{font-size:14px;margin-top:12px}
+.passos-centro{max-width:640px;margin:0 auto}
+@media(max-width:640px){.cortes-linha{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .corte p{font-size:12.5px}}
+
+/* logo no topo/rodape/painel (1.0.43) */
+.logo{display:inline-flex;align-items:center}
+.logo img{height:42px;width:auto;display:block}
+footer .logo img{height:36px;margin:0 auto}
+.painel-logo{width:150px;max-width:100%;height:auto;display:block;margin:0 auto 14px}
+
+/* ---------- tela cheia (1.0.43, pedido do Pedro) ----------
+   Site todo e area do cliente preenchendo a tela: nada de coluna
+   estreita no meio. So texto corrido/FAQ mantem largura de leitura,
+   alinhado a esquerda dentro da tela cheia. */
+.wrap{max-width:none;padding-left:clamp(20px,4vw,64px);
+  padding-right:clamp(20px,4vw,64px)}
+.topo .wrap{padding-top:10px;padding-bottom:10px}
+section{padding:64px 0}
+.hero{padding:72px 0 64px;text-align:left}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+  gap:clamp(28px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(36px,4.6vw,64px)}
+.hero p.chamada{margin:0 0 28px;max-width:640px}
+.hero .acoes{justify-content:flex-start}
+.hero-visual{max-width:none;margin:0;width:100%}
+.hero .video-caixa{grid-column:1/-1;max-width:none;margin:0}
+.grade{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+#como-funciona .grade{grid-template-columns:repeat(3,1fr)}
+.subtitulo{max-width:820px}
+h2.centro,p.subtitulo.centro{text-align:left;margin-left:0!important}
+.plano-caixa{max-width:640px;margin:0}
+#roda-no-meu-pc .cartao{max-width:860px!important;margin:0!important}
+.faq{max-width:920px;margin:0}
+footer{text-align:left}
+footer .logo img{margin:0}
+section .centro{text-align:left}
+section .centro .botao{margin-right:12px}
+/* area do cliente / painel: tela toda */
+body.painel-logado .conta-caixa{max-width:none}
+.conta-caixa{max-width:560px}
+body.painel-logado section{padding:28px 0 48px}
+#tela-conta:not([hidden]){grid-template-columns:264px minmax(0,1fr);
+  gap:24px;width:100%}
+.painel-conteudo{width:100%}
+.painel-conteudo .cartao{width:100%}
+.painel-grade>.cartao{width:100%}
+.estado-plano{width:100%}
+.agenda{grid-template-columns:1fr 1fr}
+#gravacoes{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+@media(max-width:1100px){
+  .hero .wrap{grid-template-columns:1fr}
+  #como-funciona .grade{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+  #tela-conta:not([hidden]){grid-template-columns:1fr}
+  .agenda{grid-template-columns:1fr}
+}
+
+/* dashboard tela cheia, estilo da referencia do Pedro (1.0.43) */
+body{background:radial-gradient(1100px 520px at 85% -120px,#142B66 0%,var(--bg) 60%)}
+.painel-lateral{background:linear-gradient(180deg,#081633,#050E26);
+  border-radius:20px;padding:24px 16px;min-height:calc(100vh - 140px);
+  display:flex;flex-direction:column}
+.painel-identidade{text-align:center;justify-items:center}
+.painel-avatar{width:76px;height:76px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;font-size:32px;font-weight:800;
+  color:#fff;background:linear-gradient(135deg,var(--primaria),var(--ciano));
+  border:3px solid var(--ciano);margin-bottom:8px}
+.painel-menu button{border-radius:12px;padding:13px 16px}
+.painel-menu button[aria-current="page"]{
+  background:linear-gradient(90deg,var(--primaria),#0A7BD6);
+  box-shadow:0 8px 22px rgba(7,91,255,.35)}
+.painel-promo{margin-top:auto;background:linear-gradient(135deg,#0B2A6B,#10244F);
+  border:1px solid var(--borda);border-radius:16px;padding:18px;
+  display:grid;gap:8px}
+.painel-promo span{color:var(--muda);font-size:14px}
+.painel-banner{display:flex;justify-content:space-between;gap:20px;
+  align-items:center;flex-wrap:wrap;padding:8px 4px 2px}
+.painel-banner h2{font-size:clamp(28px,3.4vw,42px);margin:0}
+.painel-banner p{color:var(--muda);margin:6px 0 0;font-size:17px}
+.banner-plano{background:linear-gradient(90deg,#0B2A6B,#075BFF);
+  border:1px solid var(--ciano);border-radius:16px;padding:18px 22px;
+  display:grid;gap:2px;min-width:280px}
+.banner-plano strong{font-size:20px}
+.banner-plano span{color:#DCE9FF}
+.painel-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{background:var(--card);border:1px solid var(--borda);
+  border-radius:16px;padding:20px;display:grid;gap:6px}
+.stat span{color:var(--muda);font-size:14.5px}
+.stat strong{font-size:clamp(19px,2vw,26px);overflow-wrap:anywhere}
+.stat small{color:var(--ok);font-weight:700}
+.painel-conteudo .cartao{border-radius:18px;padding:26px}
+#parceiro .estado-plano,#administracao-painel .estado-plano{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:14px;background:transparent;border:0;padding:0}
+#parceiro .estado-plano .linha,#administracao-painel .estado-plano .linha{
+  background:var(--card2);border:1px solid var(--borda);border-radius:14px;
+  padding:16px;display:grid;gap:6px}
+#parceiro .estado-plano .valor,#administracao-painel .estado-plano .valor{
+  text-align:left;font-size:20px;color:var(--ok)}
+.admin-atalhos{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.admin-atalhos button{padding:11px 16px;border-radius:999px;
+  border:1px solid #6B4E12;background:#2B210A;color:var(--aviso);
+  font-weight:800;cursor:pointer;font-size:14.5px}
+.admin-atalhos button:hover{background:#6B4E12;color:#fff}
+@media(max-width:1100px){.painel-stats{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.painel-lateral{min-height:0}
+  .painel-promo{margin-top:16px}}
+@media(max-width:560px){.painel-stats{grid-template-columns:1fr}}

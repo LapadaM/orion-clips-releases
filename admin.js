@@ -476,7 +476,18 @@
   if (sessao()) {
     suporte({ acao: "listar-todos" }).then(function (d) {
       if (d.ok) mostrarPainel();
-      else apagarSessao();
+      else if (location.hash === "#administracao-painel" ||
+               window.ORION_PAPEL === "admin" ||
+               window.ORION_PAPEL === "assistente") {
+        // Veio para a Administracao e o servidor nao reconheceu:
+        // mostra a secao com a explicacao, nunca some em silencio.
+        var secao = $("administracao-painel");
+        if (secao) secao.hidden = false;
+        aviso("admin-sem-acesso",
+          d.mensagem || "O servidor não reconheceu o papel de " +
+          "administrador desta conta. Confira o e-mail de entrada " +
+          "e recarregue a página.", false);
+      }
     });
   }
 })();
