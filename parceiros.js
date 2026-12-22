@@ -89,7 +89,7 @@
     }
     var p = d.parceiro;
     var link = location.origin + location.pathname.replace(/[^/]*$/, "") +
-      "index.html?ref=" + encodeURIComponent(p.codigo);
+      "?ref=" + encodeURIComponent(p.codigo);
     var estado = { ativo: "Ativo", pendente: "Aguardando aprovação",
       suspenso: "Suspenso", encerrado: "Encerrado" }[p.status] || p.status;
     var html =
@@ -186,7 +186,9 @@
     var html = "<p class='muda' style='font-size:14.5px'>O reembolso " +
       "<b>não é automático</b>: você pede aqui, nossa equipe analisa " +
       "e <b>aprova ou recusa</b>. Nenhum valor é devolvido sem a " +
-      "aprovação da administração.</p>";
+      "aprovação da administração. Em até 7 dias da compra, você pode " +
+      "pedir sem justificar (direito de arrependimento); a gente tenta " +
+      "resolver e aprova.</p>";
     if (!d.ativado) {
       html += "<p class='muda'>O pedido de reembolso ainda está " +
         "sendo ativado. Fale com a assistência que a gente resolve.</p>";
@@ -204,7 +206,7 @@
         }).join("") + "</select>" +
         "<label for='reembolso-motivo'>Motivo do pedido</label>" +
         "<textarea id='reembolso-motivo' rows='3' maxlength='500' " +
-        "placeholder='Conte o que aconteceu…'></textarea>" +
+        "placeholder='Opcional em até 7 dias da compra; depois, conte o que aconteceu…'></textarea>" +
         "<button type='button' class='botao bloco' " +
         "id='reembolso-pedir' style='margin-top:10px'>" +
         "Pedir reembolso (aguarda aprovação)</button>" +
@@ -264,6 +266,13 @@
     var nav = $("nav-administracao");
     if (nav) nav.hidden = false;
     var f = d.financeiro || {};
+    window.ORION_ADMIN_RESUMO = {
+      reembolsosPendentes: (d.reembolsos || []).filter(function (r) {
+        return r.status === "pendente"; }).length,
+      saquesPedidos: (d.saques || []).filter(function (x) {
+        return x.status === "solicitado"; }).length,
+      reembolsos: d.reembolsos || [], saques: d.saques || [] };
+    if (window.ORION_DESENHAR_RESUMO) window.ORION_DESENHAR_RESUMO();
     var html = "<div class='estado-plano'>" +
       linha("Comissões a liberar", reais(f.comissoes_pendentes)) +
       linha("Comissões disponíveis", reais(f.comissoes_disponiveis)) +
@@ -306,12 +315,24 @@
         " <button type='button' class='link-botao' data-aprovar='" +
         p.id + "'>aprovar/ativar</button>" +
         " <button type='button' class='link-botao' data-suspender='" +
-        p.id + "'>suspender</button></p>";
+        p.id + "'>suspender</button>" +
+        "<br><label>Contrato <select data-contrato-tipo='" + p.id + "'>" +
+        "<option value='afiliado'" + (p.tipo === "afiliado" ? " selected" : "") + ">Afiliado</option>" +
+        "<option value='streamer'" + (p.tipo === "streamer" ? " selected" : "") + ">Streamer</option></select></label>" +
+        " <label>Comissão <select data-comissao-tipo='" + p.id + "'>" +
+        "<option value='percentual'" + (p.comissao_tipo === "percentual" ? " selected" : "") + ">%</option>" +
+        "<option value='fixa'" + (p.comissao_tipo === "fixa" ? " selected" : "") + ">R$ fixo</option></select></label>" +
+        " <input type='number' min='0' step='0.01' data-comissao-valor='" + p.id + "' value='" + p.comissao_valor + "' style='width:90px'>" +
+        " <button type='button' class='link-botao' data-editar-parceiro='" + p.id + "'>salvar contrato/comissão</button></p>";
     }).join("") || "<p class='muda'>Nenhum parceiro ainda.</p>";
     html += "<h4 style='margin-top:20px'>Saques</h4>" +
       ((d.saques || []).map(function (s) {
+        var dono = (d.parceiros || []).filter(function (x) {
+          return x.id === s.parceiro_id; })[0] || {};
         return "<p class='muda' style='font-size:14px'>" +
-          reais(s.valor) + " · " + esc(s.metodo) + " · " + esc(s.status) +
+          reais(s.valor) + " · " + esc(dono.nome_publico || dono.codigo || "parceiro") +
+          " · Pix: " + esc(s.chave_pix || dono.chave_pix || "sem chave") +
+          " · " + esc(s.metodo) + " · " + esc(s.status) +
           (s.status === "solicitado"
             ? " <button type='button' class='link-botao' data-saque-pago='" +
               s.id + "'>registrar pago</button>" +
@@ -319,14 +340,15 @@
               s.id + "'>recusar</button>" : "") + "</p>";
       }).join("") || "<p class='muda'>Nenhum saque.</p>");
     html += "<h4 style='margin-top:20px'>Preço e promoção</h4>" +
+      "<p class='muda'>Plano atual: <b>Plano Fundador</b> · preço vigente " + reais(d.preco_atual || 49.5) + "/mês. Alterar abaixo muda só para novas assinaturas; fundador antigo mantém o preço travado.</p>" +
       "<label for='admin-preco'>Preço do plano (R$)</label>" +
-      "<input id='admin-preco' type='number' min='0' step='0.01' value='49.50'>" +
+      "<input id='admin-preco' type='number' min='0' step='0.01' value='" + (d.preco_atual || 49.5) + "'>" +
       "<label for='admin-preco-promo'>Preço promocional (opcional)</label>" +
-      "<input id='admin-preco-promo' type='number' min='0' step='0.01'>" +
+      "<input id='admin-preco-promo' type='number' min='0' step='0.01' value='" + (((d.precos||[]).filter(function(x){return x.ativo;})[0]||{}).preco_promocional || "") + "'>" +
       "<label for='admin-cupom'>Cupom (opcional)</label>" +
-      "<input id='admin-cupom' type='text' placeholder='Ex.: LANCAMENTO'>" +
+      "<input id='admin-cupom' type='text' placeholder='Ex.: LANCAMENTO' value='" + esc(((d.precos||[]).filter(function(x){return x.ativo;})[0]||{}).cupom || "") + "'>" +
       "<label for='admin-cupom-desconto'>Desconto do cupom (%)</label>" +
-      "<input id='admin-cupom-desconto' type='number' min='0' max='99' step='1'>" +
+      "<input id='admin-cupom-desconto' type='number' min='0' max='99' step='1' value='" + (((d.precos||[]).filter(function(x){return x.ativo;})[0]||{}).cupom_desconto_percentual || "") + "'>" +
       "<button type='button' class='botao bloco' id='admin-salvar-preco' " +
       "style='margin-top:12px'>Salvar preço/promoção</button>" +
       "<div class='aviso' id='admin-parceiros-aviso' role='alert'></div>";
@@ -341,6 +363,15 @@
     }
     ligar("data-aprovar", async function (id) {
       await chamar({ acao: "admin-parceiro", id: id, status: "ativo" });
+      desenharAdmin();
+    });
+    ligar("data-editar-parceiro", async function (id) {
+      var tipo = caixa.querySelector("[data-contrato-tipo='" + id + "']");
+      var ct = caixa.querySelector("[data-comissao-tipo='" + id + "']");
+      var cv = caixa.querySelector("[data-comissao-valor='" + id + "']");
+      await chamar({ acao: "admin-parceiro", id: id,
+        tipo: tipo.value, comissao_tipo: ct.value,
+        comissao_valor: Number(cv.value) });
       desenharAdmin();
     });
     ligar("data-suspender", async function (id) {

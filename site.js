@@ -65,6 +65,8 @@
         // Sem numero real configurado, o botao nao aparece:
         // nada de placeholder clicavel no site.
         a.hidden = true;
+        var wrap = a.closest("[data-whatsapp-wrap]");
+        if (wrap) wrap.hidden = true;
       }
     });
   }
@@ -320,13 +322,19 @@
     function agendar() {
       if (!agendado) { agendado = true; requestAnimationFrame(aplicar); }
     }
-    hero.addEventListener("pointermove", function (e) {
+    // Hover fino (codigo do Claude avaliado): parallax do mouse so
+    // em aparelho com hover e ponteiro fino; no celular fica so o
+    // movimento ao rolar. Texto nunca se move: so fundo e celular.
+    var hoverFino = window.matchMedia(
+      "(hover: hover) and (pointer: fine)").matches;
+    if (hoverFino) hero.addEventListener("pointermove", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
       var r = hero.getBoundingClientRect();
       mx = ((e.clientX - r.left) / Math.max(r.width, 1) - .5) * 2;
       my = ((e.clientY - r.top) / Math.max(r.height, 1) - .5) * 2;
       agendar();
     }, { passive: true });
-    hero.addEventListener("pointerleave", function () {
+    if (hoverFino) hero.addEventListener("pointerleave", function () {
       mx = 0; my = 0; agendar();
     }, { passive: true });
     window.addEventListener("scroll", function () {

@@ -19,6 +19,7 @@
   var dadosResumo = { chamados: null, clientes: null, equipe: null };
 
   function $(id) { return document.getElementById(id); }
+  function ligarBotao(id, fn) { var el = $(id); if (el) el.onclick = fn; }
   if (CFG.HORARIO_ATUALIZACAO_DIARIA && $("admin-horario")) {
     $("admin-horario").textContent = CFG.HORARIO_ATUALIZACAO_DIARIA;
   }
@@ -71,11 +72,23 @@
       mensagem: "Entre como administrador primeiro." });
     return chamar("/functions/v1/conta", corpo, s.access_token);
   }
-  function suporte(corpo) {
+  async function suporte(corpo) {
     var s = sessao();
-    if (!s) return Promise.resolve({ ok: false,
-      mensagem: "Entre como administrador primeiro." });
-    return chamar("/functions/v1/suporte", corpo, s.access_token);
+    if (!s) return { ok: false,
+      mensagem: "Entre como administrador primeiro." };
+    var d = await chamar("/functions/v1/suporte", corpo, s.access_token);
+    // Token vencido na abertura (conta.js renova em paralelo) nao
+    // significa "sem permissao": espera a renovacao e tenta de novo
+    // com a sessao nova guardada.
+    if (!d.ok && (d._status === 401 || d._status === 403)) {
+      await new Promise(function (r) { setTimeout(r, 1200); });
+      var nova = sessao();
+      if (nova && nova.access_token !== s.access_token) {
+        d = await chamar("/functions/v1/suporte", corpo,
+          nova.access_token);
+      }
+    }
+    return d;
   }
 
   function el(tag, cls, txt) {
@@ -194,6 +207,21 @@
     return d;
   }
 
+  var filtroClientes = "todos";
+  var buscaClientes = "";
+  function situacaoCliente(c) {
+    var st = String(c.status || "").toLowerCase();
+    if (st === "bloqueada" || st === "suspensa") return "suspensos";
+    if (st === "ativa" || st === "teste") return "ativos";
+    return "falta-pagamento"; // expirada ou sem plano
+  }
+  async function acaoCliente(acao, c, extra) {
+    var corpo = Object.assign({ acao: acao, usuario_id: c.id }, extra || {});
+    var d = await adminLicencas(corpo);
+    aviso("admin-clientes-aviso",
+      d.ok ? "Feito." : (d.mensagem || "Não consegui agora."), d.ok);
+    if (d.ok) listarClientes();
+  }
   async function listarClientes() {
     var caixa = $("admin-clientes");
     var s = sessao();
@@ -206,26 +234,100 @@
       return;
     }
     aviso("admin-clientes-aviso", "");
-    var clientes = d.clientes || d.usuarios || [];
+    var clientes = (d.clientes || d.usuarios || []).filter(function (c) {
+      return String(c.papel || "cliente") === "cliente";
+    });
     dadosResumo.clientes = clientes;
     desenharResumo();
-    if (!clientes.length) {
-      caixa.appendChild(el("p", "muda", "Nenhum cliente ainda."));
+    var cont = { todos: clientes.length, ativos: 0,
+      "falta-pagamento": 0, suspensos: 0 };
+    clientes.forEach(function (c) { cont[situacaoCliente(c)]++; });
+    var resumo = el("div", "painel-stats");
+    [["Clientes", cont.todos, "todos"], ["Ativos", cont.ativos, "ativos"],
+     ["Falta de pagamento", cont["falta-pagamento"], "falta-pagamento"],
+     ["Suspensos", cont.suspensos, "suspensos"]].forEach(function (item) {
+      var card = el("button", "stat");
+      card.type = "button";
+      card.style.textAlign = "left";
+      card.style.cursor = "pointer";
+      if (filtroClientes === item[2]) {
+        card.style.outline = "2px solid var(--ac)";
+      }
+      card.appendChild(el("span", null, item[0]));
+      card.appendChild(el("strong", null, String(item[1])));
+      card.onclick = function () {
+        filtroClientes = item[2]; listarClientes();
+      };
+      resumo.appendChild(card);
+    });
+    caixa.appendChild(resumo);
+    var busca = document.createElement("input");
+    busca.type = "search";
+    busca.placeholder = "Buscar cliente por nome ou e-mail";
+    busca.value = buscaClientes;
+    busca.setAttribute("aria-label", "Buscar cliente");
+    busca.style.margin = "14px 0";
+    busca.oninput = function () {
+      buscaClientes = busca.value; listarClientes();
+      var novo = $("admin-clientes").querySelector("input[type=search]");
+      if (novo) { novo.focus(); novo.setSelectionRange(
+        novo.value.length, novo.value.length); }
+    };
+    caixa.appendChild(busca);
+    var visiveis = clientes.filter(function (c) {
+      var texto = ((c.nome || "") + " " + (c.email || "")).toLowerCase();
+      return (filtroClientes === "todos" ||
+        situacaoCliente(c) === filtroClientes) &&
+        texto.indexOf(buscaClientes.trim().toLowerCase()) >= 0;
+    });
+    if (!visiveis.length) {
+      caixa.appendChild(el("p", "muda",
+        clientes.length ? "Nenhum cliente neste filtro."
+          : "Nenhum cliente ainda."));
       return;
     }
-    clientes.forEach(function (c) {
-      var lic = c.licenca || {};
-      var linha = (c.nome || c.email || "Cliente") +
-        (c.email ? " · " + c.email : "") +
-        " · " + (lic.plano || c.plano || "sem plano") +
-        " · " + (lic.status || c.status || "") +
-        ((lic.valida_ate || c.valida_ate)
-          ? " · válido até " + quando(lic.valida_ate || c.valida_ate)
-          : "");
-      caixa.appendChild(el("p", "muda", linha));
+    visiveis.forEach(function (c) {
+      var sit = situacaoCliente(c);
+      var rotuloSit = sit === "ativos" ? "Ativo"
+        : sit === "suspensos" ? "Suspenso" : "Falta de pagamento";
+      var linha = el("div");
+      linha.style.cssText = "border-top:1px solid var(--borda);" +
+        "padding:12px 0";
+      linha.appendChild(el("b", null,
+        (c.nome || c.email || "Cliente") + " — " + rotuloSit));
+      linha.appendChild(el("div", "muda",
+        (c.email || "") + " · " + (c.plano || "sem plano") +
+        (c.valida_ate ? " · válido até " + quando(c.valida_ate) : "") +
+        (c.dispositivo ? " · PC: " + (c.dispositivo.nome || "ativo") : "")));
+      var botoes = el("div");
+      botoes.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;" +
+        "margin-top:8px";
+      function botao(rotulo, fn) {
+        var b = el("button", "botao secundario", rotulo);
+        b.type = "button"; b.onclick = fn; botoes.appendChild(b);
+      }
+      botao("Renovar +30 dias", function () {
+        acaoCliente("renovar", c, { dias: 30 });
+      });
+      if (sit === "suspensos") {
+        botao("Desbloquear", function () {
+          acaoCliente("desbloquear", c);
+        });
+      } else {
+        botao("Suspender", function () {
+          if (window.confirm("Suspender o acesso de " +
+              (c.nome || c.email) + "?")) {
+            acaoCliente("bloquear", c);
+          }
+        });
+      }
+      botao("Liberar troca de PC", function () {
+        acaoCliente("liberar-troca", c);
+      });
+      linha.appendChild(botoes);
+      caixa.appendChild(linha);
     });
   }
-
 
   // ---- Equipe de atendimento (assistente/admin com nome e cargo) ----
   async function adminLicencas(corpo) {
@@ -397,72 +499,73 @@
   function desenharResumo() {
     var caixa = $("admin-resumo");
     if (!caixa) return;
-    var hoje = new Date().toDateString();
-    var linhas = [];
-    var chamados = dadosResumo.chamados;
-    if (chamados) {
-      var abertos = chamados.filter(function (c) {
-        return c.status !== "resolvido";
-      });
-      var aguardando = abertos.filter(function (c) {
-        return !c.assumido_por;
-      }).length;
-      var resolvidosHoje = chamados.filter(function (c) {
-        return c.status === "resolvido" &&
-          new Date(c.ultima_mensagem_em).toDateString() === hoje;
-      }).length;
-      var porAtendente = {};
-      abertos.forEach(function (c) {
-        if (c.assumido_por) {
-          porAtendente[c.assumido_por] =
-            (porAtendente[c.assumido_por] || 0) + 1;
-        }
-      });
-      linhas.push("💬 Assistência: " + abertos.length +
-        " conversa(s) aberta(s), " + aguardando +
-        " aguardando atendimento, " + resolvidosHoje +
-        " resolvida(s) hoje.");
-      var nomes = Object.keys(porAtendente);
-      if (nomes.length) {
-        linhas.push("🙋 Atendendo agora: " + nomes.map(function (n) {
-          return n + " (" + porAtendente[n] + ")";
-        }).join(", ") + ".");
-      }
-      if (aguardando) {
-        linhas.push("⚠️ Tem cliente esperando: assuma um ticket " +
-          "clicando em Iniciei a assistência.");
-      }
-    }
-    var clientes = dadosResumo.clientes;
-    if (clientes) {
-      var ativos = clientes.filter(function (c) {
-        return c.status === "ativa" || c.status === "teste";
-      }).length;
-      var vencendo = clientes.filter(function (c) {
-        if (!c.valida_ate) return false;
-        var dias = (new Date(c.valida_ate) - Date.now()) / 86400000;
-        return dias >= 0 && dias <= 7;
-      }).length;
-      linhas.push("👥 Clientes: " + ativos + " com plano ativo de " +
-        clientes.length + " conta(s)" +
-        (vencendo ? ", " + vencendo + " vencendo em até 7 dias." : "."));
-    }
-    if (dadosResumo.equipe) {
-      linhas.push("🧑‍🤝‍🧑 Equipe: " + dadosResumo.equipe.length +
-        " pessoa(s) com acesso ao painel.");
-    }
-    linhas.push("🕕 Atualização de hoje às " +
-      (CFG.HORARIO_ATUALIZACAO_DIARIA || "18:00") +
-      " (relatos até " + (CFG.HORARIO_CORTE_RELATOS || "15:00") +
-      " entram nela).");
-    caixa.innerHTML = "";
-    linhas.forEach(function (texto) {
-      var p = el("p", null, texto);
-      p.style.margin = "6px 0";
-      caixa.appendChild(p);
+    var chamados = dadosResumo.chamados || [];
+    var abertos = chamados.filter(function (c) {
+      return c.status !== "resolvido";
     });
+    var semAtendente = abertos.filter(function (c) {
+      return !c.assumido_por;
+    });
+    var clientes = dadosResumo.clientes || [];
+    var ativos = clientes.filter(function (c) {
+      return c.status === "ativa" || c.status === "teste";
+    }).length;
+    var extra = window.ORION_ADMIN_RESUMO || {};
+    caixa.innerHTML = "";
+    var grade = el("div", "painel-stats");
+    [[abertos.length, "chamados abertos"],
+     [extra.reembolsosPendentes || 0, "reembolsos pendentes"],
+     [extra.saquesPedidos || 0, "saques pedidos"],
+     [ativos, "clientes ativos"]].forEach(function (item) {
+      var card = el("div", "stat");
+      card.appendChild(el("strong", null, String(item[0])));
+      card.appendChild(el("span", null, item[1]));
+      grade.appendChild(card);
+    });
+    caixa.appendChild(grade);
+    var precisa = el("div", "cartao");
+    precisa.style.marginTop = "16px";
+    precisa.appendChild(el("h4", null, "Precisa de você agora"));
+    var itens = [];
+    (extra.reembolsos || []).filter(function (r) {
+      return r.status === "pendente";
+    }).forEach(function (r) {
+      itens.push(["Reembolso de " +
+        (r.cliente_nome || r.cliente_email || "cliente"),
+        "Analisar", "admin-parceiros-conteudo"]);
+    });
+    semAtendente.forEach(function (c) {
+      itens.push(["Chamado sem atendente: " + (c.assunto || "assistência"),
+        "Atender", "admin-fila-cartao"]);
+    });
+    (extra.saques || []).filter(function (x) {
+      return x.status === "solicitado";
+    }).forEach(function (x) {
+      itens.push(["Saque aguardando aprovação", "Ver saque",
+        "admin-parceiros-conteudo"]);
+    });
+    if (!itens.length) {
+      precisa.appendChild(el("p", "muda", "Nada esperando você agora."));
+    }
+    itens.slice(0, 8).forEach(function (item) {
+      var linha = el("div");
+      linha.style.cssText = "display:flex;justify-content:space-between;" +
+        "gap:12px;align-items:center;border-top:1px solid var(--borda);" +
+        "padding:12px 0;flex-wrap:wrap";
+      linha.appendChild(el("span", null, item[0]));
+      var b = el("button", "botao secundario", item[1]);
+      b.type = "button";
+      b.onclick = function () {
+        var alvo = document.querySelector(
+          '[data-admin-ir="' + item[2] + '"]');
+        if (alvo) alvo.click();
+      };
+      linha.appendChild(b);
+      precisa.appendChild(linha);
+    });
+    caixa.appendChild(precisa);
   }
-
+  window.ORION_DESENHAR_RESUMO = desenharResumo;
   function mostrarPainel() {
     if ($("admin-login")) $("admin-login").hidden = true;
     if ($("admin-painel")) $("admin-painel").hidden = false;
@@ -557,13 +660,97 @@
     }
     this.disabled = false;
   };
-  $("admin-atualizar").onclick = listarChamados;
-  $("admin-atualizar-clientes").onclick = listarClientes;
-  $("admin-assumir").onclick = function () { acaoConversa("assumir"); };
-  $("admin-liberar").onclick = function () { acaoConversa("liberar"); };
-  $("admin-resolver").onclick = function () { acaoConversa("resolver"); };
-  $("admin-reabrir").onclick = function () { acaoConversa("reabrir"); };
-  $("admin-enviar").onclick = async function () {
+
+  // Funcoes do antigo ABRIR-PAINEL-ADMIN, agora dentro do site:
+  // liberar plano de conta existente e link convite.
+  async function listarConvitesAdmin() {
+    var caixa = $("admin-convites");
+    if (!caixa) return;
+    var d = await adminLicencas({ acao: "listar-convites" });
+    caixa.innerHTML = "";
+    if (!d.ok) {
+      caixa.appendChild(el("p", "muda",
+        d.mensagem || "Não consegui listar os convites."));
+      return;
+    }
+    if (!d.convites.length) {
+      caixa.appendChild(el("p", "muda", "Nenhum convite gerado ainda."));
+      return;
+    }
+    d.convites.forEach(function (c) {
+      var linha = el("div");
+      linha.style.cssText = "border-top:1px solid var(--borda);padding:10px 0";
+      linha.appendChild(el("b", null,
+        c.plano + " · " + c.estado + " · expira " + quando(c.expira_em)));
+      linha.appendChild(el("div", "muda",
+        (c.dias_plano > 0 ? c.dias_plano + " dias de plano" : "sem vencimento") +
+        (c.usado_por_email ? " · usado por " + c.usado_por_email : "")));
+      if (c.estado === "ativo") {
+        var b = el("button", "botao secundario", "Revogar");
+        b.type = "button";
+        b.onclick = async function () {
+          if (!window.confirm("Revogar este convite?")) return;
+          var r = await adminLicencas(
+            { acao: "revogar-convite", convite_id: c.id });
+          aviso("admin-convites-aviso",
+            r.ok ? "Convite revogado." : r.mensagem, r.ok);
+          listarConvitesAdmin();
+        };
+        linha.appendChild(b);
+      }
+      caixa.appendChild(linha);
+    });
+  }
+  if ($("admin-criar-cliente")) {
+    $("admin-criar-cliente").onclick = async function () {
+      var d = await adminLicencas({ acao: "criar-cliente",
+        email: $("admin-novo-email").value.trim(),
+        nome: $("admin-novo-nome").value.trim(),
+        plano: $("admin-novo-plano").value,
+        dias: parseInt($("admin-novo-dias").value, 10) || 30 });
+      aviso("admin-convites-aviso",
+        d.ok ? "Cliente/plano salvo." : d.mensagem, d.ok);
+      if (d.ok) listarClientes();
+    };
+    $("admin-gerar-convite").onclick = async function () {
+      var d = await adminLicencas({ acao: "criar-convite",
+        plano: $("admin-convite-plano").value,
+        dias_plano: parseInt($("admin-convite-dias").value, 10) || 30,
+        validade_horas:
+          (parseInt($("admin-convite-validade").value, 10) || 3) * 24 });
+      if (!d.ok) {
+        aviso("admin-convites-aviso", d.mensagem, false);
+        return;
+      }
+      $("admin-link-convite").value =
+        "https://orionclips.com.br/convite/?t=" + d.token;
+      $("admin-convite-gerado").hidden = false;
+      aviso("admin-convites-aviso",
+        "Convite gerado. Copie o link agora, ele não aparece de novo.", true);
+      listarConvitesAdmin();
+    };
+    $("admin-copiar-convite").onclick = async function () {
+      var campo = $("admin-link-convite");
+      campo.select();
+      try {
+        await navigator.clipboard.writeText(campo.value);
+        aviso("admin-convites-aviso", "Link copiado!", true);
+      } catch (e) {
+        aviso("admin-convites-aviso",
+          "Link selecionado: aperte Ctrl+C para copiar.", true);
+      }
+    };
+    $("admin-atualizar-convites").onclick = listarConvitesAdmin;
+    listarConvitesAdmin();
+  }
+
+  ligarBotao("admin-atualizar", listarChamados);
+  ligarBotao("admin-atualizar-clientes", listarClientes);
+  ligarBotao("admin-assumir", function () { acaoConversa("assumir"); });
+  ligarBotao("admin-liberar", function () { acaoConversa("liberar"); });
+  ligarBotao("admin-resolver", function () { acaoConversa("resolver"); });
+  ligarBotao("admin-reabrir", function () { acaoConversa("reabrir"); });
+  ligarBotao("admin-enviar", async function () {
     var texto = $("admin-resposta").value.trim();
     if (!texto) {
       aviso("admin-resposta-aviso", "Escreva a resposta antes de enviar.");
@@ -571,13 +758,13 @@
     }
     var d = await acaoConversa("enviar", { texto: texto });
     if (d && d.ok) $("admin-resposta").value = "";
-  };
+  });
   document.querySelectorAll("[data-previsao]").forEach(function (b) {
     b.onclick = function () {
       $("admin-previsao").value = b.getAttribute("data-previsao");
     };
   });
-  $("admin-enviar-previsao").onclick = async function () {
+  ligarBotao("admin-enviar-previsao", async function () {
     var texto = $("admin-previsao").value.trim();
     if (!texto) {
       aviso("admin-resposta-aviso", "Escreva a previsão antes de enviar.");
@@ -585,13 +772,13 @@
     }
     var d = await acaoConversa("previsao", { texto: texto });
     if (d && d.ok) $("admin-previsao").value = "";
-  };
-  $("admin-sair").onclick = function () {
+  });
+  ligarBotao("admin-sair", function () {
     apagarSessao();
     if (relogio) clearInterval(relogio);
     if ($("admin-painel")) $("admin-painel").hidden = true;
     if ($("admin-login")) $("admin-login").hidden = false;
-  };
+  });
 
   if (sessao()) {
     suporte({ acao: "listar-todos" }).then(function (d) {

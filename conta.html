@@ -14,9 +14,9 @@
 
 <header class="topo">
   <div class="wrap">
-    <a class="logo" href="index.html" aria-label="ORION CLIPS — página inicial"><img src="logo.png" alt="ORION CLIPS"></a>
+    <a class="logo" href="./" aria-label="ORION CLIPS — página inicial"><img src="logo.png" alt="ORION CLIPS"></a>
     <nav class="menu" aria-label="Menu principal">
-      <a href="index.html#plano">Plano</a>
+      <a href="./#plano">Plano</a>
       <a href="conta.html" aria-current="page">Minha conta</a>
     </nav>
   </div>
@@ -84,11 +84,22 @@
              <span class="selo-papel" id="selo-papel">Cliente</span>
            </div>
            <nav class="painel-menu">
+             <span class="menu-grupo">Minha conta</span>
              <button type="button" data-ir-secao="visao-geral" aria-current="page">Visão geral</button>
-             <button type="button" data-ir-secao="aulas">Aulas</button>
+             <button type="button" id="nav-aulas" data-ir-secao="aulas" hidden>Aulas</button>
              <button type="button" data-ir-secao="assistencia">Assistência</button>
              <button type="button" data-ir-secao="parceiro">Parceiro</button>
-             <button type="button" class="menu-administracao" id="nav-administracao" data-ir-secao="administracao" hidden>Administração</button>
+             <span class="menu-grupo" id="nav-administracao" hidden>Administração</span>
+             <span id="menu-admin-itens" hidden>
+               <button type="button" data-admin-ir="admin-resumo-cartao">Resumo do dia</button>
+               <button type="button" data-admin-ir="admin-fila-cartao">Fila da assistência</button>
+               <button type="button" data-so-admin data-admin-ir="admin-clientes-cartao">Clientes e acessos</button>
+               <button type="button" data-so-admin data-admin-ir="admin-parceiros-conteudo">Parceiros e saques</button>
+               <button type="button" data-so-admin data-admin-ir="admin-cursos-cartao">Cursos gravados</button>
+               <button type="button" data-so-admin data-admin-ir="admin-liberar-cartao">Liberar plano</button>
+               <button type="button" data-so-admin data-admin-ir="admin-convites-cartao">Convites</button>
+               <button type="button" data-so-admin data-admin-ir="admin-equipe-cartao">Equipe</button>
+             </span>
            </nav>
            <div class="painel-promo">
              <strong>Indique e ganhe</strong>
@@ -161,7 +172,7 @@
             Depois de baixar: abra o instalador e siga os passos na tela.
             Se o Windows mostrar o aviso azul de proteção, clique em
             <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>
-            (<a href="index.html#instalacao">passo a passo aqui</a>).
+            (<a href="./#instalacao">passo a passo aqui</a>).
             Ao abrir o programa, entre com o mesmo e-mail e senha desta conta.
             Na primeira abertura ele baixa sozinho o que falta, com barrinha
             de progresso — é só dessa vez.</p>
@@ -294,35 +305,18 @@
           <!-- administracao no MESMO painel (so admin; parceiros.js libera) -->
           <div class="cartao administracao-destaque" id="administracao-painel" data-painel-secao="administracao" hidden>
             <h3>Administração</h3>
-            <p class="muda" style="font-size:14.5px">Parceiros, preços e
-            promoções, saques e financeiro — aqui dentro do painel único,
-            sem página separada. Assistência e equipe continuam nas
-            seções acima.</p>
-            <div class="admin-atalhos" aria-label="Ferramentas rápidas da administração">
-              <button type="button" data-admin-ir="admin-chamados">Fila da assistência</button>
-              <button type="button" data-so-admin data-admin-ir="admin-clientes-cartao">Clientes e acessos</button>
-              <button type="button" data-so-admin data-admin-ir="admin-equipe-cartao">Equipe e permissões</button>
-              <button type="button" data-so-admin data-admin-ir="admin-parceiros-conteudo">Parceiros, saques e reembolsos</button>
-              <button type="button" data-so-admin data-admin-ir="admin-cursos-cartao">Cursos gravados</button>
-              <button type="button" data-admin-ir="admin-resumo-cartao">Resumo do dia</button>
-            </div>
-            <p class="muda" style="font-size:14px">Suportes chegam na fila da
-            assistência: quem clicar em <b>Iniciei a assistência</b> fica dono
-            da conversa — Pedro, Muse ou outro assistente de plantão, sem
-            responder por cima. Acesso da equipe é dado e tirado em
-            <b>Equipe e permissões</b>, com nome e cargo.</p>
             <div class="aviso" id="admin-sem-acesso" role="alert"></div>
-            <div id="admin-parceiros-conteudo"><p class="muda">Conferindo seu acesso de administrador…</p></div>
+            <div id="admin-parceiros-conteudo" data-so-admin data-admin-secao="admin-parceiros-conteudo"><p class="muda">Conferindo seu acesso de administrador…</p></div>
             <div id="admin-login" hidden></div>
             <div id="admin-painel">
 
 
-        <div class="cartao" id="admin-resumo-cartao">
+        <div class="cartao" id="admin-resumo-cartao" data-admin-secao="admin-resumo-cartao">
           <h3>Resumo do dia</h3>
           <div id="admin-resumo"><p class="muda">Carregando…</p></div>
         </div>
 
-        <div class="cartao">
+        <div class="cartao" id="admin-fila-cartao" data-admin-secao="admin-fila-cartao">
           <h3>Assistência — problemas e conversas</h3>
           <p class="muda" style="font-size:14.5px">Quem clicar em
           <b>Iniciei a assistência</b> fica indicado como dono da conversa:
@@ -378,7 +372,7 @@
 
 
 
-        <div class="cartao" id="admin-cursos-cartao">
+        <div class="cartao" id="admin-cursos-cartao" data-so-admin data-admin-secao="admin-cursos-cartao">
           <h3>Cursos gravados</h3>
           <p class="muda" style="font-size:14.5px">Cadastre aqui a
           videoaula gravada: escreva o <b>título do jeito que o cliente
@@ -409,7 +403,7 @@
           <div id="admin-cursos"><p class="muda">Carregando…</p></div>
         </div>
 
-        <div class="cartao" id="admin-regras">
+        <div class="cartao" id="admin-regras" data-admin-secao="admin-fila-cartao">
           <h3>Regras do atendimento — nunca prometer nada falso</h3>
           <ul class="muda" style="font-size:14.5px;line-height:1.7">
             <li>Prazo só o combinado: correção entra na atualização
@@ -433,7 +427,7 @@
           </ul>
         </div>
 
-        <div class="cartao" id="admin-equipe-cartao">
+        <div class="cartao" id="admin-equipe-cartao" data-so-admin data-admin-secao="admin-equipe-cartao">
           <h3>Equipe de atendimento</h3>
           <p class="muda" style="font-size:14.5px">Crie assistentes e
           administradores para trabalharem no painel, com nome e cargo.
@@ -460,13 +454,49 @@
           <div id="admin-equipe"><p class="muda">Carregando…</p></div>
         </div>
 
-        <div class="cartao" id="admin-clientes-cartao">
+        <div class="cartao" id="admin-clientes-cartao" data-so-admin data-admin-secao="admin-clientes-cartao">
           <h3>Clientes</h3>
           <div class="aviso" id="admin-clientes-aviso" role="alert"></div>
           <div id="admin-clientes"><p class="muda">Carregando…</p></div>
           <p><button type="button" class="botao secundario"
             id="admin-atualizar-clientes">Atualizar clientes</button></p>
         </div>
+        <div class="cartao" id="admin-liberar-cartao" data-so-admin data-admin-secao="admin-liberar-cartao">
+          <h3>Novo cliente / liberar plano</h3>
+          <p class="muda">Se a conta já existir, isto só libera o plano.
+          Você nunca define a senha do cliente.</p>
+          <label for="admin-novo-email">E-mail do cliente</label>
+          <input id="admin-novo-email" type="email">
+          <label for="admin-novo-nome">Nome</label>
+          <input id="admin-novo-nome" type="text">
+          <label for="admin-novo-plano">Plano</label>
+          <select id="admin-novo-plano"><option value="fundador">Plano Fundador (1 computador)</option><option value="teste">Teste</option></select>
+          <label for="admin-novo-dias">Validade (dias)</label>
+          <input id="admin-novo-dias" type="number" value="30" min="1">
+          <p><button type="button" class="botao" id="admin-criar-cliente">Salvar cliente / plano</button></p>
+        </div>
+        <div class="cartao" id="admin-convites-cartao" data-so-admin data-admin-secao="admin-convites-cartao">
+          <h3>Convites — link para o cliente se cadastrar</h3>
+          <p class="muda">Cada link serve para uma conta só e aparece uma
+          única vez. Copie antes de sair da tela.</p>
+          <label for="admin-convite-plano">Plano</label>
+          <select id="admin-convite-plano"><option value="fundador">Plano Fundador (1 computador)</option><option value="teste">Teste</option></select>
+          <label for="admin-convite-dias">Validade do plano (dias)</label>
+          <input id="admin-convite-dias" type="number" value="30" min="1">
+          <label for="admin-convite-validade">Validade do link (dias)</label>
+          <input id="admin-convite-validade" type="number" value="3" min="1">
+          <p><button type="button" class="botao" id="admin-gerar-convite">Gerar link convite</button></p>
+          <div id="admin-convite-gerado" hidden>
+            <label for="admin-link-convite">Link do convite — copie agora</label>
+            <input id="admin-link-convite" type="text" readonly>
+            <p><button type="button" class="botao secundario" id="admin-copiar-convite">Copiar link</button></p>
+          </div>
+          <div class="aviso" id="admin-convites-aviso" role="alert"></div>
+          <h4>Convites gerados</h4>
+          <div id="admin-convites"><p class="muda">Carregando…</p></div>
+          <p><button type="button" class="botao secundario" id="admin-atualizar-convites">Atualizar convites</button></p>
+        </div>
+
 
                     </div>
           </div>
@@ -483,9 +513,8 @@
 <footer>
   <div class="wrap">
     <div class="logo"><img src="logo.png" alt="ORION CLIPS"></div>
-    <p><a href="index.html">Página inicial</a> ·
-    <a href="conta.html#administracao-painel">Administração</a> ·
-    <a href="#" data-whatsapp>Falar no WhatsApp</a></p>
+    <p><a href="./">Página inicial</a> ·
+    <span data-whatsapp-wrap>· <a href="#" data-whatsapp>Falar no WhatsApp</a></span></p>
     <p>© <span data-ano>2026</span> ORION CLIPS. Nunca pedimos sua senha por
     WhatsApp ou e-mail: ela só é digitada aqui no site e no programa.</p>
   </div>

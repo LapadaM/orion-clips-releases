@@ -39,7 +39,7 @@ p{color:var(--muda)}
 .menu{display:flex;gap:20px;margin-left:auto;align-items:center;flex-wrap:wrap}
 .menu a{color:var(--muda);text-decoration:none;font-size:15.5px}
 .menu a:hover,.menu a[aria-current="page"]{color:var(--texto)}
-.menu .botao{margin:0;padding:10px 18px;font-size:15.5px}
+.menu a.botao{margin:0;padding:10px 18px;font-size:15.5px;color:var(--on);font-weight:800}
 .botao{display:inline-block;text-align:center;padding:13px 22px;border:0;
   border-radius:10px;background:var(--ac);color:var(--on);
   font:700 16px system-ui,sans-serif;cursor:pointer;text-decoration:none}
@@ -124,9 +124,14 @@ p{color:var(--muda)}
   height:10px;border-radius:50%;background:#315cff;box-shadow:inset 0 0 3px #9fdfff}
 .celular-video{display:block;width:100%;height:100%;object-fit:cover;border-radius:35px;background:#000}
 .celular-logo{width:230px;max-width:78%;height:auto;filter:drop-shadow(0 8px 22px rgba(47,212,255,.25))}
-.celular-demo figcaption{transform:rotate(-5deg)}
-@media(max-width:960px){.hero-visual{min-height:0;padding:18px 0 6px}}
-@media(max-width:560px){.celular-moldura{width:min(262px,76vw)}}
+.celular-demo figcaption{transform:rotate(-5deg);width:min(420px,88vw);
+  max-width:100%;padding:0 10px;line-height:1.45;overflow-wrap:break-word}
+@media(max-width:960px){.hero-visual{min-height:0;padding:18px 0 28px}
+  .celular-demo{max-width:100%}
+  .celular-demo figcaption{margin-top:4px;padding-bottom:10px}}
+@media(max-width:560px){.celular-moldura{width:min(262px,76vw)}
+  .hero{padding-bottom:72px}
+  .celular-demo figcaption{width:min(340px,86vw);font-size:13.5px}}
 .video-caixa{max-width:860px;margin:24px auto 0;aspect-ratio:16/9;
   background:var(--card);border-radius:16px;overflow:hidden;position:relative}
 .video-caixa iframe,.video-caixa video{width:100%;height:100%;border:0;display:block}
@@ -184,7 +189,7 @@ footer .logo img{height:36px;margin:0 auto}
 .conta-caixa{max-width:480px;margin:0 auto}
 label{display:block;font-size:14px;color:var(--muda);margin:16px 0 6px}
 input[type="text"],input[type="email"],input[type="password"],
-input[type="number"],select,textarea{
+input[type="number"],input[type="url"],input[type="search"],select,textarea{
   width:100%;padding:12px;border-radius:10px;border:1px solid var(--borda);
   background:var(--bg);color:var(--texto);font:inherit;font-size:15.5px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--ac)}
@@ -286,6 +291,7 @@ body.painel-logado #titulo-conta{text-align:left}
   background:var(--alt);color:var(--texto);font-weight:700;cursor:pointer;
   font-size:14.5px}
 .admin-atalhos button:hover{background:var(--ac);color:var(--on)}
+.admin-atalhos button[aria-current="page"]{background:var(--ac);color:var(--on)}
 #parceiro .estado-plano,#administracao-painel .estado-plano{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
   gap:14px;background:transparent;padding:0}
@@ -304,7 +310,16 @@ body.painel-logado #titulo-conta{text-align:left}
   .painel-menu .menu-administracao{margin-top:0}
   .agenda{grid-template-columns:1fr}
 }
-@media(max-width:560px){.painel-stats{grid-template-columns:1fr}}
+@media(max-width:560px){.painel-stats{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:14px}.stat strong{font-size:19px}
+  .painel-banner{flex-direction:column;align-items:stretch}
+  .banner-plano{min-width:0;width:100%}
+  .painel-lateral{padding:14px 10px}
+  .painel-menu{flex-wrap:wrap;overflow-x:visible}
+  .painel-menu button{flex:1 1 42%;text-align:center;white-space:normal}
+  .painel-identidade{padding-bottom:10px;margin-bottom:10px}
+  .painel-avatar{width:48px;height:48px;font-size:22px}
+  body.painel-logado section{padding:18px 0 36px}}
 .revelar{opacity:0;transform:translateY(14px);
   transition:opacity .5s ease,transform .5s ease}
 .revelar.visivel{opacity:1;transform:none}
@@ -319,3 +334,9 @@ body.painel-logado #titulo-conta{text-align:left}
 .curso-gravado{margin:0 0 22px}
 .curso-gravado h4{margin:0 0 6px;font-size:18px}
 .curso-gravado .video-caixa{margin-top:10px;max-width:none}
+
+.menu-grupo{display:block;color:var(--muda);font-size:13px;font-weight:800;
+  letter-spacing:.6px;text-transform:uppercase;padding:14px 14px 4px}
+#menu-admin-itens{display:grid;gap:6px}
+.painel-menu button[data-admin-ir][aria-current="page"]{
+  background:var(--ac);color:var(--on)}

@@ -224,7 +224,7 @@
       ehTeste: ehTeste,
       ativo: ativo,
       vencido: vencido,
-      validade: primeiro(dados, ["validade", "validade_ate", "valido_ate",
+      validade: primeiro(dados, ["valida_ate", "validade", "validade_ate", "valido_ate",
         "expira_em", "vencimento", "plano_validade", "fim", "ate"]) || "",
       diasRestantes: primeiro(dados,
         ["dias_restantes", "dias", "dias_restante"]),
@@ -394,8 +394,11 @@
     // administrador tambem ve, para testar o curso que cadastrou).
     var aulas = $("aulas-ao-vivo");
     if (aulas) {
+      // Cadastro nao e acesso pago: sem plano ativo, nem o menu
+      // Aulas aparece (e o servidor nao devolve curso nenhum).
       var podeAulas = conta.ativo || conta.papel === "admin";
       aulas.hidden = !podeAulas;
+      if ($("nav-aulas")) $("nav-aulas").hidden = !podeAulas;
       if (podeAulas && window.ORION_SITE &&
           window.ORION_SITE.montarAulasAoVivo) {
         window.ORION_SITE.montarAulasAoVivo();
@@ -536,6 +539,7 @@
     var ehEquipe = papel === "admin" || papel === "assistente";
     var nav = $("nav-administracao");
     if (nav) nav.hidden = !ehEquipe;
+    if ($("menu-admin-itens")) $("menu-admin-itens").hidden = !ehEquipe;
     // Nao misturar papeis: assistente atende a fila; clientes,
     // equipe/permissoes e financeiro sao so do administrador
     // (o servidor tambem barra, aqui so nao mostra o que nao abre).
@@ -586,14 +590,30 @@
     });
   }
   function ligarMenuPainel() {
+    // Administracao separada como projetado: um assunto por vez
+    // (fila, clientes, equipe, parceiros, cursos, resumo), nada
+    // misturado numa pagina comprida.
+    function mostrarAdminSecao(id) {
+      Array.prototype.forEach.call(
+        document.querySelectorAll("[data-admin-secao]"), function (el) {
+          el.classList.toggle("secao-oculta",
+            el.getAttribute("data-admin-secao") !== id);
+        });
+      Array.prototype.forEach.call(
+        document.querySelectorAll("[data-admin-ir]"), function (b) {
+          if (b.getAttribute("data-admin-ir") === id) {
+            b.setAttribute("aria-current", "page");
+          } else b.removeAttribute("aria-current");
+        });
+    }
     Array.prototype.forEach.call(
       document.querySelectorAll("[data-admin-ir]"), function (b) {
         b.addEventListener("click", function () {
-          var alvo = $(b.getAttribute("data-admin-ir"));
-          if (alvo) alvo.scrollIntoView({ behavior: "smooth",
-            block: "start" });
+          irParaSecao("administracao");
+          mostrarAdminSecao(b.getAttribute("data-admin-ir"));
         });
       });
+    mostrarAdminSecao("admin-resumo-cartao");
     Array.prototype.forEach.call(
       document.querySelectorAll("[data-ir-secao]"), function (b) {
         b.addEventListener("click", function () {
@@ -756,8 +776,23 @@
     var destino;
     try { destino = new URL("conta.html", location.href).href; }
     catch (e) { destino = location.href.split("#")[0]; }
-    location.href = SUPABASE_URL + "/auth/v1/authorize?provider=google" +
-      "&redirect_to=" + encodeURIComponent(destino);
+    // PKCE: so este navegador, com o verifier guardado, troca o
+    // codigo por sessao. Link com token de outra pessoa nao loga.
+    var verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)))
+      .map(function (b) { return "0123456789abcdef"[b % 16]; }).join("") +
+      Date.now().toString(36);
+    sessionStorage.setItem("orion_pkce_verifier", verifier);
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))
+      .then(function (hash) {
+        var challenge = btoa(String.fromCharCode.apply(null,
+          Array.from(new Uint8Array(hash))))
+          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        location.href = SUPABASE_URL +
+          "/auth/v1/authorize?provider=google&flow_type=pkce" +
+          "&code_challenge=" + challenge +
+          "&code_challenge_method=s256" +
+          "&redirect_to=" + encodeURIComponent(destino);
+      });
   }
 
   // Retorno do Google: #access_token=...&refresh_token=...
@@ -773,7 +808,31 @@
         "com e-mail e senha.");
       return true;
     }
+    var codigo = new URLSearchParams(location.search).get("code");
+    if (codigo) {
+      var verifier = sessionStorage.getItem("orion_pkce_verifier");
+      history.replaceState(null, "", location.pathname);
+      if (!verifier) return false;
+      sessionStorage.removeItem("orion_pkce_verifier");
+      fetch(SUPABASE_URL + "/auth/v1/token?grant_type=pkce", {
+        method: "POST",
+        headers: { "Content-Type": "application/json",
+          apikey: SUPABASE_CHAVE },
+        body: JSON.stringify({ auth_code: codigo,
+          code_verifier: verifier })
+      }).then(function (r) { return r.json(); })
+        .then(function (dados) {
+          var sessao = sessaoDaResposta(dados);
+          if (sessao) { guardarSessao(sessao); iniciar(); }
+        }).catch(function () {});
+      return true;
+    }
     var token = params.get("access_token");
+    // Token solto no endereco nao e mais aceito (login forcado).
+    if (token) {
+      history.replaceState(null, "", location.pathname + location.search);
+      return false;
+    }
     if (!token) return false;
     var sessao = sessaoDaResposta({
       access_token: token,
