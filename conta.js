@@ -774,7 +774,7 @@
     // precisa estar liberado no Supabase (Authentication > URL
     // Configuration > Redirect URLs).
     var destino;
-    try { destino = new URL("conta.html", location.href).href; }
+    try { destino = new URL("conta", location.href).href; }
     catch (e) { destino = location.href.split("#")[0]; }
     // PKCE: so este navegador, com o verifier guardado, troca o
     // codigo por sessao. Link com token de outra pessoa nao loga.
@@ -987,7 +987,7 @@
       catch (e) { aviso("aviso-conta", e.message); }
     });
 
-    // Link "conta.html?criar=1" (botoes de assinar)
+    // Link "conta?criar=1" (botoes de assinar)
     // ja abre na aba de cadastro.
     if (new URLSearchParams(location.search).get("criar") === "1") {
       definirModo("cadastrar");

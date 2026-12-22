@@ -1,9 +1,16 @@
 // ORION CLIPS — comportamento compartilhado das paginas do site:
 // links de WhatsApp e video de demonstracao. A live das aulas,
-// agenda e gravacoes ficam na area do cliente (conta.html) e so
+// agenda e gravacoes ficam na area do cliente (conta) e so
 // sao montadas quando o conta.js confirma plano ativo/teste,
 // via montarAulasAoVivo(). Tudo vem do config.js.
 "use strict";
+
+// Endereco limpo: link antigo com .html perde a extensao na barra.
+if (/\.html$/.test(location.pathname)) {
+  history.replaceState(null, "", location.pathname
+    .replace(/index\.html$/, "").replace(/\.html$/, "")
+    + location.search + location.hash);
+}
 
 // Indicacao de parceiro (1.0.41): ?ref=CODIGO fica guardado por 30
 // dias (ultima indicacao valida) e conta um clique no servidor.
@@ -352,7 +359,7 @@
     ligarVideoDemo();
     preencherTextos();
     // Sem secao de aulas na pagina, nada a montar; com secao
-    // (conta.html), quem chama e o conta.js apos confirmar o plano.
+    // (conta), quem chama e o conta.js apos confirmar o plano.
   }
 
   if (typeof document !== "undefined") {

@@ -1,4 +1,4 @@
-// ORION CLIPS — PARCEIROS (1.0.41) dentro do PAINEL UNICO (conta.html):
+// ORION CLIPS — PARCEIROS (1.0.41) dentro do PAINEL UNICO (conta):
 // "Quero virar parceiro" (afiliado/streamer), Indique e ganhe, saldo,
 // comissoes, saque e, para administrador, a secao Administracao
 // (parceiros, precos/promocoes, saques e financeiro) no mesmo painel.
@@ -88,8 +88,7 @@
       return;
     }
     var p = d.parceiro;
-    var link = location.origin + location.pathname.replace(/[^/]*$/, "") +
-      "?ref=" + encodeURIComponent(p.codigo);
+    var link = location.origin + "/?ref=" + encodeURIComponent(p.codigo);
     var estado = { ativo: "Ativo", pendente: "Aguardando aprovação",
       suspenso: "Suspenso", encerrado: "Encerrado" }[p.status] || p.status;
     var html =
