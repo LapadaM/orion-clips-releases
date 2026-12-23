@@ -26,16 +26,23 @@
   }
   async function chamar(corpo) {
     var s = sessao();
-    var resp = await fetch(URL_BASE + "/functions/v1/parceiros", {
-      method: "POST",
-      headers: { "apikey": CHAVE, "Content-Type": "application/json",
-        "Authorization": "Bearer " + (s ? s.access_token : "") },
-      body: JSON.stringify(corpo || {})
-    });
-    var dados = {};
-    try { dados = await resp.json(); } catch (e) {}
-    dados._status = resp.status;
-    return dados;
+    try {
+      var resp = await fetch(URL_BASE + "/functions/v1/parceiros", {
+        method: "POST",
+        headers: { "apikey": CHAVE, "Content-Type": "application/json",
+          "Authorization": "Bearer " + (s ? s.access_token : "") },
+        body: JSON.stringify(corpo || {})
+      });
+      var dados = {};
+      try { dados = await resp.json(); } catch (e) {}
+      if (!dados || typeof dados !== "object") dados = {};
+      dados._status = resp.status;
+      return dados;
+    } catch (e) {
+      return { ok: false, _status: 0, mensagem:
+        "Não consegui falar com o servidor. Confira sua internet " +
+        "e tente de novo." };
+    }
   }
   function aviso(id, texto) {
     var el = $(id);
@@ -452,8 +459,14 @@
     });
   }
 
-  async function iniciar() {
-    if (!sessao() || !$("parceiro-conteudo")) return;
+  var ultimoToken = "";
+  async function iniciar(forcar) {
+    var s = sessao();
+    if (!s || !$("parceiro-conteudo")) return;
+    // Voltar o foco nao pode apagar formulario digitado: so
+    // recarrega se a conta mudou ou o login acabou de acontecer.
+    if (!forcar && s.access_token === ultimoToken) return;
+    ultimoToken = s.access_token;
     try {
       desenhar(await chamar({ acao: "meu" }));
       desenharReembolso();
@@ -464,5 +477,13 @@
     document.addEventListener("DOMContentLoaded", iniciar);
   } else iniciar();
   // Conta pode logar depois do carregamento: tenta de novo ao voltar.
-  window.addEventListener("focus", iniciar);
+  window.addEventListener("focus", function () { iniciar(false); });
+  window.addEventListener("orion-login", function () { iniciar(true); });
+  window.addEventListener("orion-sair", function () {
+    ultimoToken = ""; dadosAtuais = null;
+    ["parceiro-conteudo", "reembolso-conteudo",
+     "admin-parceiros-conteudo"].forEach(function (id) {
+      if ($(id)) $(id).innerHTML = "";
+    });
+  });
 })();

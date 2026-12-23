@@ -203,11 +203,16 @@
   };
 
   // So carrega quando a pessoa ja entrou (a secao fica dentro da conta).
-  var tentativas = 0;
   (function esperarLogin() {
     if (sessao()) { listar(); return; }
-    if (++tentativas < 60) setTimeout(esperarLogin, 2000);
+    setTimeout(esperarLogin, 2000);
   })();
+  window.addEventListener("orion-login", function () { listar(); });
+  window.addEventListener("orion-sair", function () {
+    ["assistencia-chamados", "assistencia-mensagens"].forEach(function (id) {
+      if ($(id)) $(id).innerHTML = "";
+    });
+  });
 })();
 
 // ------------------------------------------------------------------
@@ -223,6 +228,7 @@
   function $(id) { return document.getElementById(id); }
   if (!$("tela-ia")) return;
   var m = /#assistencia-ia=([A-Za-z0-9_-]{20,128})/.exec(location.hash || "");
+  if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
   if (!m) return;
   var TOKEN = m[1];
   var atual = null;

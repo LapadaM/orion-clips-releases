@@ -814,7 +814,8 @@
     if ($("admin-login")) $("admin-login").hidden = false;
   });
 
-  if (sessao()) {
+  function tentarAbrirAdmin() {
+    if (!sessao()) return;
     suporte({ acao: "listar-todos" }).then(function (d) {
       if (d.ok) mostrarPainel();
       else if (location.hash === "#administracao-painel" ||
@@ -831,4 +832,10 @@
       }
     });
   }
+  tentarAbrirAdmin();
+  // Login por e-mail sem recarregar a pagina tambem abre a fila.
+  window.addEventListener("orion-login", tentarAbrirAdmin);
+  window.addEventListener("orion-sair", function () {
+    if (relogio) clearInterval(relogio);
+  });
 })();

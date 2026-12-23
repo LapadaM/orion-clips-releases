@@ -466,6 +466,7 @@
       (nome || email || "O").trim().charAt(0).toUpperCase();
     aplicarPapel(usuario, conta, nome, email);
     mostrarTela("tela-conta");
+    try { window.dispatchEvent(new Event("orion-login")); } catch (e) {}
     irParaSecao(secaoDoEndereco());
   }
 
@@ -477,7 +478,6 @@
   async function carregarCursosGravados() {
     var caixa = $("cursos-gravados");
     if (!caixa || cursosCarregados) return;
-    cursosCarregados = true;
     var vazio = $("gravacoes-vazio");
     try {
       var sessao = lerSessao();
@@ -515,7 +515,8 @@
         bloco.appendChild(video);
         caixa.appendChild(bloco);
       });
-      if (!caixa.children.length && vazio) vazio.hidden = false;
+      cursosCarregados = !!(dados && dados.ok);
+      if (vazio) vazio.hidden = caixa.children.length > 0;
     } catch (e) {
       caixa.innerHTML = "";
       if (vazio) vazio.hidden = false;
@@ -550,7 +551,7 @@
         el.hidden = papel !== "admin";
       });
     var secao = $("administracao-painel");
-    if (secao && ehEquipe) secao.hidden = false;
+    if (secao) secao.hidden = !ehEquipe;
     if (secao && !ehEquipe &&
         location.hash === "#administracao-painel") {
       secao.hidden = false;
@@ -805,7 +806,7 @@
           definirModo("entrar");
           aviso("aviso-entrar",
             "Conta criada! Enviamos um link de confirmação para o seu " +
-            "e-mail: clique nele e depois entre aqui para começar o teste.",
+            "e-mail: clique nele e depois entre aqui para assinar e liberar o programa.",
             "ok");
           return;
         }
@@ -1016,6 +1017,16 @@
   async function sair() {
     var sessao = lerSessao();
     apagarSessao();
+    // Troca de conta na mesma aba nao pode mostrar dado da anterior.
+    window.ORION_PAPEL = "";
+    cursosCarregados = false;
+    try { sessionStorage.removeItem("orion_admin_sessao"); } catch (e) {}
+    ["cursos-gravados", "admin-clientes", "admin-equipe",
+     "admin-cursos", "admin-chamados", "admin-mensagens", "admin-resumo"].forEach(
+      function (id) { if ($(id)) $(id).innerHTML = ""; });
+    if ($("administracao-painel")) $("administracao-painel").hidden = true;
+    if ($("nav-administracao")) $("nav-administracao").hidden = true;
+    try { window.dispatchEvent(new Event("orion-sair")); } catch (e) {}
     mostrarTela("tela-entrar");
     definirModo("entrar");
     aviso("aviso-entrar", "Você saiu da conta. Até logo!", "ok");

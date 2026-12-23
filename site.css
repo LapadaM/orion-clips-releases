@@ -293,6 +293,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac)}
   line-height:1;color:#4285f4}
 .aviso{border-radius:10px;padding:13px 15px;font-size:14.5px;margin:16px 0;
   display:none;line-height:1.55}
+.aviso:not(:empty){display:block;background:var(--card2);color:var(--texto)}
 .aviso.erro{display:block;background:#38151c;color:var(--erro)}
 .aviso.ok{display:block;background:#0a2b26;color:var(--ok)}
 .aviso.info{display:block;background:var(--card2);color:var(--texto)}
@@ -300,7 +301,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ac)}
 .estado-plano .linha{display:flex;justify-content:space-between;gap:14px;
   padding:6px 0;flex-wrap:wrap}
 .estado-plano .rotulo{color:var(--muda)}
-.estado-plano .valor{font-weight:700;text-align:right}
+.estado-plano .valor{font-weight:700;text-align:right;overflow-wrap:anywhere}
 .etiqueta{display:inline-block;border-radius:999px;padding:2px 11px;
   font-size:13px;font-weight:800}
 .etiqueta.ativo{background:#0a2b26;color:var(--ok)}
@@ -485,4 +486,21 @@ body.painel-logado #titulo-conta{text-align:left}
   .painel-lateral{position:sticky;top:84px;width:auto;
     transform:none;box-shadow:none}
   body.menu-celular-aberto{overflow:auto}
+}
+
+/* PC (Pedro 22/12): site parecia vazio em tela larga e logo pequena.
+   Conteudo com largura maxima, logo maior e hero mais presente.
+   Celular nao muda. */
+@media(min-width:961px){
+  .wrap{max-width:1440px}
+  .topo .logo img{height:68px}
+  footer .logo img{height:64px}
+  .hero{padding:84px 0 76px}
+  .hero h1{font-size:clamp(52px,4.6vw,72px)}
+  .hero p.chamada{font-size:22px;max-width:640px}
+  .hero-visual{min-height:600px}
+  .celular-moldura{width:min(340px,80%)}
+  .celular-logo{width:280px}
+  section{padding:72px 0}
+  .grade{gap:22px}
 }
